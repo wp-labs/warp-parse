@@ -8,6 +8,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.39.0-alpha] - 2026-11-29
+
+### Added
+- **OML 脱敏统计指标**（升级到 wp-motor v1.44.0 / wp-connectors v0.26.0）：`mask` / `mask_text` / `hash` / `tokenize`
+  的处理量会按「模型 × 算子 × kind × 结果」统计，并导出为 `oml_privacy_handled_total` /
+  `oml_privacy_fragments_total`。看板可以直接回答「每个模型实际安全处理了多少条数据、抹掉了多少敏感片段、
+  有没有走 fail-closed」，也能对「配了但一条都没跑」的模型告警（已声明的算子启动即导出 0 线）。不需要任何配置。
+- **启动时打印隐私算子摘要**：每个模型一行，如 `access_log: mask(mobile), mask_text(pii)`。
+- **`wpadm project check --what oml` 新增疑似 PII 未脱敏提示**：字段名看起来是手机号 / 身份证 / 邮箱 /
+  凭据 / IP / 地址 / 姓名，却没有挂任何隐私算子时给出非阻塞提示（不影响检查结论）。
+
+### Fixed
+- **`mask_text(domain)` 不再重复叠加脱敏前缀**：对已脱敏的 `***.example.com` 再扫一次不会再变成 `***.***.example.com`。
+- **`mask_text(http_auth)` / `mask_text(pii)` 重扫不再重复计数**：输出没变就不记为新的脱敏片段。
+- **VictoriaMetrics 指标时间戳生效**（升级到 wp-connectors v0.26.0）：修正导入 URL 的参数名（`time_stamp` → `timestamp`），
+  回填、补数与多实例时序对齐不再错位。
+
 ## [0.38.2-alpha] - 2026-11-26
 
 ### Added
