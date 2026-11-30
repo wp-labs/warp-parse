@@ -223,9 +223,9 @@ dependencies = [
 
 [[package]]
 name = "ahash"
-version = "0.8.14"
+version = "0.8.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "54dae3d1d7b8956f3506c4e999a74e77f932a59153ccf38ab8cf96db74bb9dc0"
+checksum = "3019c0b8d883a8a17df3129e417ef463c087807d245e8881a31d583dee1c0519"
 dependencies = [
  "cfg-if",
  "const-random",
@@ -853,9 +853,9 @@ dependencies = [
 
 [[package]]
 name = "cc"
-version = "1.11.3"
+version = "1.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "02f0e023adb368345ce0ca6cdfc0f24a06554468d0e8503e14a0841de79bfa69"
+checksum = "95e45cf2980b2d467be49a9ed942c9179b701063a7ca3d037de7ee9bd67f8d66"
 dependencies = [
  "find-msvc-tools",
  "jobserver",
@@ -1748,9 +1748,9 @@ dependencies = [
 
 [[package]]
 name = "find-msvc-tools"
-version = "0.1.15"
+version = "0.1.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1c66915cc5391097de7a2b0b972e8505aa33c0df401fd3a6811dbdb32881ba48"
+checksum = "3e44f110d1777dc6559a51e7d45083945ded4f1bf3305494350f693b6d20b9c8"
 
 [[package]]
 name = "flatbuffers"
@@ -2591,9 +2591,9 @@ dependencies = [
 
 [[package]]
 name = "ipnet"
-version = "2.12.2"
+version = "2.12.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "791930b43c0d5973160d90a8f3894509f2b273430f5c5c73b668636d0287c5c0"
+checksum = "007d6e6b91097094791302ccc6cd0588e0700ddac5c6829035bcd71eff4dc433"
 dependencies = [
  "schemars",
  "serde",
@@ -3708,8 +3708,8 @@ dependencies = [
 
 [[package]]
 name = "orion_exp"
-version = "1.43.0"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.43.0#c38c8bf79ce5fb5ecac9d48e462da58ff8774dd3"
+version = "1.44.0"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.44.0#3c607c06d3887631ee928d9f0423c02b5aeb39e4"
 dependencies = [
  "arcstr",
  "chrono",
@@ -3721,8 +3721,8 @@ dependencies = [
 
 [[package]]
 name = "orion_overload"
-version = "1.43.0"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.43.0#c38c8bf79ce5fb5ecac9d48e462da58ff8774dd3"
+version = "1.44.0"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.44.0#3c607c06d3887631ee928d9f0423c02b5aeb39e4"
 dependencies = [
  "anyhow",
  "derive-getters",
@@ -4363,9 +4363,9 @@ dependencies = [
 
 [[package]]
 name = "rdkafka-sys"
-version = "4.11.0+2.16.0"
+version = "4.11.1+2.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e3d6665101ead1a55f2fc23e66df201c5ab60cd52718a73af266155ac59f43c2"
+checksum = "88df612f0d688c1fe3a7926af3a5efbf53b9dc9f95843bb9acdeda0e9a868616"
 dependencies = [
  "libc",
  "libz-sys",
@@ -6231,7 +6231,7 @@ dependencies = [
 
 [[package]]
 name = "warp-parse"
-version = "0.38.2-E4"
+version = "0.39.0-E2"
 dependencies = [
  "anyhow",
  "chrono",
@@ -6764,8 +6764,8 @@ dependencies = [
 
 [[package]]
 name = "wp-cli-core"
-version = "1.43.0"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.43.0#c38c8bf79ce5fb5ecac9d48e462da58ff8774dd3"
+version = "1.44.0"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.44.0#3c607c06d3887631ee928d9f0423c02b5aeb39e4"
 dependencies = [
  "anyhow",
  "chrono",
@@ -6784,10 +6784,10 @@ dependencies = [
 
 [[package]]
 name = "wp-condition"
-version = "1.43.0"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.43.0#c38c8bf79ce5fb5ecac9d48e462da58ff8774dd3"
+version = "1.44.0"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.44.0#3c607c06d3887631ee928d9f0423c02b5aeb39e4"
 dependencies = [
- "orion_exp 1.43.0",
+ "orion_exp 1.44.0",
  "winnow",
  "wp-primitives",
 ]
@@ -6813,8 +6813,8 @@ dependencies = [
 
 [[package]]
 name = "wp-config"
-version = "1.43.0"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.43.0#c38c8bf79ce5fb5ecac9d48e462da58ff8774dd3"
+version = "1.44.0"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.44.0#3c607c06d3887631ee928d9f0423c02b5aeb39e4"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -6829,7 +6829,7 @@ dependencies = [
  "orion-error",
  "orion-variate",
  "orion_conf",
- "orion_exp 1.43.0",
+ "orion_exp 1.44.0",
  "orion_overload",
  "serde",
  "serde_derive",
@@ -6892,8 +6892,8 @@ dependencies = [
 
 [[package]]
 name = "wp-connectors"
-version = "0.25.0"
-source = "git+https://github.com/wp-labs/wp-connectors?tag=v0.25.0#9d357f1518506a6164c5816adea9785aba007a54"
+version = "0.26.0"
+source = "git+https://github.com/wp-labs/wp-connectors?tag=v0.26.0#da5a7d2c89a8fbee389b873b6c81ef319dca6eb8"
 dependencies = [
  "actix-web",
  "anyhow",
@@ -7019,15 +7019,15 @@ dependencies = [
 
 [[package]]
 name = "wp-data-utils"
-version = "1.43.0"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.43.0#c38c8bf79ce5fb5ecac9d48e462da58ff8774dd3"
+version = "1.44.0"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.44.0#3c607c06d3887631ee928d9f0423c02b5aeb39e4"
 dependencies = [
  "arcstr",
  "chrono",
  "derive_builder",
  "lru",
  "orion-error",
- "orion_exp 1.43.0",
+ "orion_exp 1.44.0",
  "serde",
  "serde_derive",
  "serde_json",
@@ -7037,8 +7037,8 @@ dependencies = [
 
 [[package]]
 name = "wp-engine"
-version = "1.43.0"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.43.0#c38c8bf79ce5fb5ecac9d48e462da58ff8774dd3"
+version = "1.44.0"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.44.0#3c607c06d3887631ee928d9f0423c02b5aeb39e4"
 dependencies = [
  "anyhow",
  "async-broadcast",
@@ -7074,7 +7074,7 @@ dependencies = [
  "orion-sec",
  "orion-variate",
  "orion_conf",
- "orion_exp 1.43.0",
+ "orion_exp 1.44.0",
  "orion_overload",
  "rand 0.10.4",
  "regex",
@@ -7252,8 +7252,8 @@ dependencies = [
 
 [[package]]
 name = "wp-oml"
-version = "1.43.0"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.43.0#c38c8bf79ce5fb5ecac9d48e462da58ff8774dd3"
+version = "1.44.0"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.44.0#3c607c06d3887631ee928d9f0423c02b5aeb39e4"
 dependencies = [
  "aes-gcm",
  "anyhow",
@@ -7282,7 +7282,7 @@ dependencies = [
  "orion-error",
  "orion-variate",
  "orion_conf",
- "orion_exp 1.43.0",
+ "orion_exp 1.44.0",
  "parse-display",
  "parse-display-derive 0.11.0",
  "regex",
@@ -7339,8 +7339,8 @@ dependencies = [
 
 [[package]]
 name = "wp-proj"
-version = "1.43.0"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.43.0#c38c8bf79ce5fb5ecac9d48e462da58ff8774dd3"
+version = "1.44.0"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.44.0#3c607c06d3887631ee928d9f0423c02b5aeb39e4"
 dependencies = [
  "anyhow",
  "comfy-table",
@@ -7415,8 +7415,8 @@ dependencies = [
 
 [[package]]
 name = "wp-stats"
-version = "1.43.0"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.43.0#c38c8bf79ce5fb5ecac9d48e462da58ff8774dd3"
+version = "1.44.0"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.44.0#3c607c06d3887631ee928d9f0423c02b5aeb39e4"
 dependencies = [
  "anyhow",
  "chrono",
@@ -7582,9 +7582,9 @@ dependencies = [
 
 [[package]]
 name = "zip"
-version = "9.8.2"
+version = "9.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2d8dbe089cf6b0448b78f5fc50139ab5aaa40d08ac07cdc1baf2c13add35fcce"
+checksum = "07db37dec4a7c468df4723fba4cadb4822d1d0f10dbea367100b6a6881b2a9c9"
 dependencies = [
  "constant_time_eq",
  "crc32fast",
