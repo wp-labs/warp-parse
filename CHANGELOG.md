@@ -8,6 +8,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.40.1-alpha] - 2026-12-02
+
+### Fixed
+- **不同 item 分属不同 sink_group 时，只有一个组能收到数据**（升级到 wp-motor v1.45.1）：
+  同一个 OML set 的多个 `[[item]]` 分别被不同 `sink_group` 订阅时（如 `oml = ["set.a"]`
+  与 `oml = ["set.b"]`），以前只有其中一个组有数据。现在每个组都会收到并只运行自己订阅的那几路输出，
+  同一条输入不会被投递两次。
+- **`parallel > 1` 时同一 group 的副本不再重复投递**：一个 rule 绑定多个组时，
+  同组内的副本仍按批次轮转。
+- **等长 `oml` matcher 冲突会被报出**：两个组用等长 matcher 命中同一个 item 时，
+  `wpadm project check --what oml` 会报 `OmlBindingConflict`，不再静默按加载顺序择一。
+
+### Changed
+- 冲突检查从「set 只能属于一个 group」放宽为「同一个 item 只能属于一个 group」；
+  不同 item 分属不同 group 是合法配置。
+
 ## [0.40.0-alpha] - 2026-12-02
 
 ### Added

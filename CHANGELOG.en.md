@@ -8,6 +8,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.40.1-alpha] - 2026-12-02
+
+### Fixed
+- **Only one sink_group received data when items were split across groups** (upgraded to wp-motor v1.45.1):
+  when different `[[item]]` outputs of one OML set were subscribed by different `sink_group`s
+  (e.g. `oml = ["set.a"]` and `oml = ["set.b"]`), only one group used to get any records. Every group
+  now receives the input and runs only the items it subscribes to, without delivering the same input twice.
+- **No duplicate delivery to replicas when `parallel > 1`**: replicas of one group still take turns
+  batch by batch while a rule is bound to several groups.
+- **Equal-length `oml` matcher ties are reported**: when two groups match the same item with different
+  matchers of the same length, `wpadm project check --what oml` reports `OmlBindingConflict` instead of
+  silently picking one by load order.
+
+### Changed
+- The conflict check is relaxed from "a set belongs to exactly one group" to "an item belongs to exactly
+  one group"; different items of a set may go to different groups.
+
 ## [0.40.0-alpha] - 2026-12-02
 
 ### Added
