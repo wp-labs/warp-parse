@@ -8,6 +8,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.40.0-alpha] - 2026-12-02
+
+### Added
+- **一个 OML 订阅同时产出多路结果**（升级到 wp-motor v1.45.0）：同一个 `.oml` 文件可以在一个 `name`（订阅）下
+  用 `[[key]]` 声明多个输出模型，一条 WPL rule 解析出的数据能同时转换成多份结果，不必为了多一种输出而重复订阅该 rule。
+  头部 `static { ... }` 是该订阅下所有输出共享的静态字段。
+- **`sink_group.oml` 可按集合或单个输出匹配**：写集合名（如 `web_outputs`）表示集合下所有输出都进组，
+  写 `web_outputs.x` 则精确命中某一个输出；限定名同时出现在输出的模型元信息里，便于下游分流与统计。
+- **`wpadm project check --what oml` 校验多输出结构**：集合名冲突、同一 rule 被多个集合订阅等情形直接报错，
+  不再静默择一生效。
+
+### Changed
+- **既有模型零改动**：不含 `[[...]]` 的 `.oml` 文件行为完全不变（视为单个隐式输出，限定名等于 `name`），
+  旧项目无需调整配置。集合名与 `[[key]]` 中不允许出现 `.`，`.` 仅保留给 `集合名.输出名` 这种限定写法。
+
 ## [0.39.0-alpha] - 2026-11-29
 
 ### Added

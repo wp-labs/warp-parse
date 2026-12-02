@@ -8,6 +8,38 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.40.0-alpha] - 2026-12-02
+
+### Added
+- **One OML subscription can now produce multiple outputs** (upgraded to wp-motor v1.45.0): a single `.oml` file can declare
+  several output models under one `name` (subscription) using `[[key]]`, so data parsed by one WPL rule can be transformed
+  into multiple results without subscribing the same rule again. A header-level `static { ... }` block is shared by every
+  output in that subscription.
+- **`sink_group.oml` matchers can target a whole set or one output**: a set name (e.g. `web_outputs`) routes every output
+  in the set to the group, while `web_outputs.x` targets exactly one output. The qualified name is also exposed in the
+  output's model metadata for downstream routing and metrics.
+- **`wpadm project check --what oml` validates multi-output structure**: set name collisions and the same rule being
+  subscribed by several sets are reported as errors instead of silently picking one winner.
+
+### Changed
+- **Existing models need no changes**: `.oml` files without `[[...]]` behave exactly as before (a single implicit output
+  whose qualified name equals `name`), so old projects keep working. Set names and `[[key]]` values must not contain `.`;
+  the dot is reserved for the `set.output` qualifier.
+
+## [0.39.0-alpha] - 2026-11-29
+
+### Added
+- **OML privacy metrics** (wp-motor v1.44.0 / wp-connectors v0.26.0): per-model, per-operator, per-kind and per-outcome
+  counters for `mask` / `mask_text` / `hash` / `tokenize`, exported as `oml_privacy_handled_total` /
+  `oml_privacy_fragments_total`, plus a startup summary of declared privacy operators.
+- **`wpadm project check --what oml` PII warnings**: non-blocking hints when a field looks like PII (phone, ID card,
+  email, credential, IP, address, name) but has no privacy operator attached.
+
+### Fixed
+- **`mask_text(domain)` no longer stacks redaction prefixes** when re-scanning an already-redacted value.
+- **`mask_text(http_auth)` / `mask_text(pii)` no longer double-count** fragments when the output is unchanged.
+- **VictoriaMetrics timestamps take effect** (wp-connectors v0.26.0) after fixing the query parameter name.
+
 ## [0.38.2-alpha] - 2026-11-26
 
 ### Added
