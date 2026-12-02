@@ -3708,8 +3708,8 @@ dependencies = [
 
 [[package]]
 name = "orion_exp"
-version = "1.44.0"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.44.0#3c607c06d3887631ee928d9f0423c02b5aeb39e4"
+version = "1.45.1"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.45.1#82e18d39c638fa6ba3281aef77c12ccbf81c3816"
 dependencies = [
  "arcstr",
  "chrono",
@@ -3721,8 +3721,8 @@ dependencies = [
 
 [[package]]
 name = "orion_overload"
-version = "1.44.0"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.44.0#3c607c06d3887631ee928d9f0423c02b5aeb39e4"
+version = "1.45.1"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.45.1#82e18d39c638fa6ba3281aef77c12ccbf81c3816"
 dependencies = [
  "anyhow",
  "derive-getters",
@@ -6231,7 +6231,7 @@ dependencies = [
 
 [[package]]
 name = "warp-parse"
-version = "0.39.0-E2"
+version = "0.40.1"
 dependencies = [
  "anyhow",
  "chrono",
@@ -6764,8 +6764,8 @@ dependencies = [
 
 [[package]]
 name = "wp-cli-core"
-version = "1.44.0"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.44.0#3c607c06d3887631ee928d9f0423c02b5aeb39e4"
+version = "1.45.1"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.45.1#82e18d39c638fa6ba3281aef77c12ccbf81c3816"
 dependencies = [
  "anyhow",
  "chrono",
@@ -6784,10 +6784,10 @@ dependencies = [
 
 [[package]]
 name = "wp-condition"
-version = "1.44.0"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.44.0#3c607c06d3887631ee928d9f0423c02b5aeb39e4"
+version = "1.45.1"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.45.1#82e18d39c638fa6ba3281aef77c12ccbf81c3816"
 dependencies = [
- "orion_exp 1.44.0",
+ "orion_exp 1.45.1",
  "winnow",
  "wp-primitives",
 ]
@@ -6813,8 +6813,8 @@ dependencies = [
 
 [[package]]
 name = "wp-config"
-version = "1.44.0"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.44.0#3c607c06d3887631ee928d9f0423c02b5aeb39e4"
+version = "1.45.1"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.45.1#82e18d39c638fa6ba3281aef77c12ccbf81c3816"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -6829,7 +6829,7 @@ dependencies = [
  "orion-error",
  "orion-variate",
  "orion_conf",
- "orion_exp 1.44.0",
+ "orion_exp 1.45.1",
  "orion_overload",
  "serde",
  "serde_derive",
@@ -7019,15 +7019,15 @@ dependencies = [
 
 [[package]]
 name = "wp-data-utils"
-version = "1.44.0"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.44.0#3c607c06d3887631ee928d9f0423c02b5aeb39e4"
+version = "1.45.1"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.45.1#82e18d39c638fa6ba3281aef77c12ccbf81c3816"
 dependencies = [
  "arcstr",
  "chrono",
  "derive_builder",
  "lru",
  "orion-error",
- "orion_exp 1.44.0",
+ "orion_exp 1.45.1",
  "serde",
  "serde_derive",
  "serde_json",
@@ -7037,8 +7037,8 @@ dependencies = [
 
 [[package]]
 name = "wp-engine"
-version = "1.44.0"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.44.0#3c607c06d3887631ee928d9f0423c02b5aeb39e4"
+version = "1.45.1"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.45.1#82e18d39c638fa6ba3281aef77c12ccbf81c3816"
 dependencies = [
  "anyhow",
  "async-broadcast",
@@ -7074,7 +7074,7 @@ dependencies = [
  "orion-sec",
  "orion-variate",
  "orion_conf",
- "orion_exp 1.44.0",
+ "orion_exp 1.45.1",
  "orion_overload",
  "rand 0.10.4",
  "regex",
@@ -7252,8 +7252,8 @@ dependencies = [
 
 [[package]]
 name = "wp-oml"
-version = "1.44.0"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.44.0#3c607c06d3887631ee928d9f0423c02b5aeb39e4"
+version = "1.45.1"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.45.1#82e18d39c638fa6ba3281aef77c12ccbf81c3816"
 dependencies = [
  "aes-gcm",
  "anyhow",
@@ -7282,7 +7282,7 @@ dependencies = [
  "orion-error",
  "orion-variate",
  "orion_conf",
- "orion_exp 1.44.0",
+ "orion_exp 1.45.1",
  "parse-display",
  "parse-display-derive 0.11.0",
  "regex",
@@ -7339,8 +7339,8 @@ dependencies = [
 
 [[package]]
 name = "wp-proj"
-version = "1.44.0"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.44.0#3c607c06d3887631ee928d9f0423c02b5aeb39e4"
+version = "1.45.1"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.45.1#82e18d39c638fa6ba3281aef77c12ccbf81c3816"
 dependencies = [
  "anyhow",
  "comfy-table",
@@ -7415,8 +7415,8 @@ dependencies = [
 
 [[package]]
 name = "wp-stats"
-version = "1.44.0"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.44.0#3c607c06d3887631ee928d9f0423c02b5aeb39e4"
+version = "1.45.1"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.45.1#82e18d39c638fa6ba3281aef77c12ccbf81c3816"
 dependencies = [
  "anyhow",
  "chrono",
