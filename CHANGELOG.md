@@ -8,6 +8,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.41.0-alpha] - 2026-12-02
+
+### Added
+- **UDP 输出（`type = "udp"`）**（升级到 wp-motor v1.46.0）：每条消息作为独立 UDP 数据报发往目标地址，
+  适合直接把结果送到 UDP 接收端。可配 `addr`（IPv4/IPv6/域名）、`port`（默认 514）、
+  `fmt`（默认 `raw`，也可选 `json` / `csv` / `show` / `kv` / `proto-text`）与 `send_buffer_size`；
+  新建工程会自动生成 `udp_sink` 连接器模板。无分帧、无 TLS、无重连（UDP 无连接语义）。
+- 升级 `wp-connectors` v0.26.0 → v0.27.0：移除已迁至 `wp-core-connectors` 的 udp sink，避免同名 kind 重复注册。
+
 ## [0.40.1-alpha] - 2026-12-02
 
 ### Fixed

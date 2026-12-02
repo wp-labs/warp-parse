@@ -8,6 +8,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.41.0-alpha] - 2026-12-02
+
+### Added
+- **UDP output (`type = "udp"`)** (upgraded to wp-motor v1.46.0): every message is sent as its own UDP
+  datagram, which makes it easy to feed results to a UDP collector. Configure `addr` (IPv4, IPv6 or
+  hostname), `port` (default 514), `fmt` (default `raw`; also `json` / `csv` / `show` / `kv` /
+  `proto-text`) and `send_buffer_size`. New projects get a `udp_sink` connector template automatically.
+  No framing, no TLS and no reconnect (UDP has no connection semantics).
+- Upgraded `wp-connectors` v0.26.0 -> v0.27.0: its udp sink (moved to `wp-core-connectors`) is removed
+  so the same sink kind is not registered twice.
+
 ## [0.40.1-alpha] - 2026-12-02
 
 ### Fixed
