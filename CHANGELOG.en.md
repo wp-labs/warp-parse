@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.42.0-alpha] - 2026-12-07
+
+### Added
+- **Metric dynamic-label passthrough** (upgraded to wp-motor v1.47.0 / wp-lang v0.10.0):
+  WPL can capture the whole `metric` object with `json(obj@metric, ...)`, and OML can
+  pass every label through with `object { * = read(metric); tenant_id = read(...) ; }`
+  while still injecting tenant/selection labels.
+- **OML object spread member `*`**: a missing source writes nothing and non-object
+  sources are not spread; nested `object` / `array` literals are supported too.
+
 ## [0.41.0-alpha] - 2026-12-02
 
 ### Added

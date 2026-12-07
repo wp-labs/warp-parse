@@ -8,6 +8,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.42.0-alpha] - 2026-12-07
+
+### Added
+- **指标动态 label 透传**（升级到 wp-motor v1.47.0 / wp-lang v0.10.0）：WPL 可用
+  `json(obj@metric, ...)` 把指标帧的 `metric` 整体收成一个对象；OML 可用
+  `object { * = read(metric); tenant_id = read(...) ; }` 原样透传契约外 label，
+  并继续注入租户等选择类 label。
+- **OML 对象展开成员 `*`**：源对象缺失时不写键，非对象来源不展开；嵌套 `object` /
+  `array` 字面量同步支持。
+
 ## [0.41.0-alpha] - 2026-12-02
 
 ### Added
