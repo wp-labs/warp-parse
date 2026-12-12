@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use crate::compat::UvsFrom;
 use git2::Oid;
 use orion_error::conversion::ToStructError;
-use orion_variate::EnvDict;
+use orion_variate::{EnvDict, EnvEvaluable};
 use serde::{Deserialize, Serialize};
 use wp_config::engine::{ProjectRemoteConf, RepoGroupConf};
 use wp_error::run_error::{RunReason, RunResult};
@@ -19,8 +19,8 @@ use self::managed::{
     sync_managed_dirs,
 };
 use self::repo::{
-    checkout_commit, fetch_remote_tags, prepare_remote_repo, resolve_default_target,
-    resolve_tag_for_version,
+    checkout_commit, fetch_remote_tags, prepare_remote_repo, redact_repo_url,
+    resolve_default_target, resolve_tag_for_version,
 };
 pub use self::state::{
     acquire_project_remote_lock, capture_project_remote_snapshot,
@@ -85,6 +85,53 @@ pub struct ProjectRemoteLockGuard {
 pub enum RemoteGroup {
     Models,
     Infra,
+}
+
+/// HTTP Basic Auth credentials used for clone and fetch.
+///
+/// `Debug` redacts the password so it cannot reach logs or error reports.
+#[derive(Clone)]
+pub(super) struct RemoteAuth {
+    username: String,
+    password: String,
+}
+
+impl RemoteAuth {
+    pub(super) fn new(username: impl Into<String>, password: impl Into<String>) -> Self {
+        Self {
+            username: username.into(),
+            password: password.into(),
+        }
+    }
+
+    pub(super) fn username(&self) -> &str {
+        &self.username
+    }
+
+    pub(super) fn password(&self) -> &str {
+        &self.password
+    }
+
+    pub(super) fn is_empty(&self) -> bool {
+        self.username.is_empty() && self.password.is_empty()
+    }
+}
+
+impl std::fmt::Debug for RemoteAuth {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RemoteAuth")
+            .field("username", &self.username)
+            .field("password", &redact_secret(&self.password))
+            .finish()
+    }
+}
+
+fn redact_secret(value: &str) -> &'static str {
+    if value.is_empty() {
+        ""
+    } else {
+        "<redacted>"
+    }
 }
 
 impl std::str::FromStr for RemoteGroup {
@@ -181,13 +228,17 @@ pub fn sync_project_remote_with_dict<P: AsRef<Path>>(
     }
     let mode = resolve_project_remote_mode(remote_conf)?;
     match mode {
-        ProjectRemoteMode::Single { repo, init_version } => sync_project_remote_with_repo_inner(
-            work_root,
-            &repo,
-            requested_version,
-            Some(init_version.as_str()),
-            None,
-        ),
+        ProjectRemoteMode::Single { repo, init_version } => {
+            let auth = build_credentials(&remote_conf.username, &remote_conf.password)?;
+            sync_project_remote_with_repo_inner(
+                work_root,
+                &repo,
+                requested_version,
+                Some(init_version.as_str()),
+                None,
+                auth.as_ref(),
+            )
+        }
         ProjectRemoteMode::Dual { .. } => Err(project_remote_dual_requires_group_err()),
     }
 }
@@ -213,12 +264,14 @@ pub fn sync_project_remote_group_with_dict<P: AsRef<Path>>(
                 RemoteGroup::Models => &models,
                 RemoteGroup::Infra => &infra,
             };
+            let auth = group_credentials(remote_conf, group_conf)?;
             sync_project_remote_with_repo_inner(
                 work_root,
                 &group_conf.repo,
                 requested_version,
                 Some(group_conf.init_version.as_str()),
                 Some(group),
+                auth.as_ref(),
             )
         }
         ProjectRemoteMode::Single { .. } => Err(project_remote_single_no_group_err()),
@@ -230,11 +283,29 @@ pub fn sync_project_remote_from_repo<P: AsRef<Path>>(
     repo_url: &str,
     requested_version: Option<&str>,
 ) -> RunResult<ProjectRemoteUpdateResult> {
+    let dict = EnvDict::new();
+    sync_project_remote_from_repo_with_dict(work_root, repo_url, requested_version, &dict)
+}
+
+/// Like [`sync_project_remote_from_repo`], but resolves `${VAR}` / `${SEC_VAR}`
+/// placeholders in `repo_url` from the supplied environment dictionary.
+pub fn sync_project_remote_from_repo_with_dict<P: AsRef<Path>>(
+    work_root: P,
+    repo_url: &str,
+    requested_version: Option<&str>,
+    dict: &EnvDict,
+) -> RunResult<ProjectRemoteUpdateResult> {
     let work_root = work_root.as_ref();
+    let repo_url = repo_url.to_string().env_eval(dict);
     if repo_url.trim().is_empty() {
         return Err(project_remote_repo_required_err());
     }
-    sync_project_remote_with_repo_inner(work_root, repo_url, requested_version, None, None)
+    sync_project_remote_with_repo_inner(work_root, &repo_url, requested_version, None, None, None)
+}
+
+/// Redact HTTP(S) credentials embedded in a remote URL for logs and errors.
+pub fn redact_remote_url(repo_url: &str) -> String {
+    redact_repo_url(repo_url)
 }
 
 pub fn current_project_version<P: AsRef<Path>>(work_root: P) -> RunResult<Option<String>> {
@@ -307,6 +378,77 @@ pub(crate) fn resolve_project_remote_mode(
     }
 }
 
+/// Build a credential pair from a user name and password/token.
+///
+/// Both are optional: when neither is set this returns `None` and the remote
+/// works exactly as before. Setting only one of them is treated as a config
+/// error so the failure is actionable instead of surfacing as a generic
+/// authentication retry.
+fn build_credentials(username: &str, password: &str) -> RunResult<Option<RemoteAuth>> {
+    validate_credentials(username, password)?;
+    match (username.is_empty(), password.is_empty()) {
+        // Both omitted/empty: public or local remote, no authentication.
+        (true, true) => Ok(None),
+        (false, false) => Ok(Some(RemoteAuth::new(username, password))),
+        _ => Err(project_remote_credentials_incomplete_err()),
+    }
+}
+
+/// Reject credentials that still contain an unresolved `${...}` placeholder.
+/// Shared with the URL-embedded credential path so both config styles fail the
+/// same way instead of sending a literal placeholder token.
+pub(super) fn validate_credentials(username: &str, password: &str) -> RunResult<()> {
+    for (field, value) in [("username", username), ("password", password)] {
+        if let Some(placeholder) = unresolved_placeholder(value) {
+            return Err(project_remote_credentials_unresolved_err(
+                field,
+                placeholder,
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// `env_eval` leaves unknown variables in their `${NAME}` form; surface that
+/// instead of sending the literal placeholder as a password.
+fn unresolved_placeholder(value: &str) -> Option<&str> {
+    let start = value.find("${")?;
+    let end = value[start..].find('}')?;
+    Some(&value[start..start + end + 1])
+}
+
+fn project_remote_credentials_unresolved_err(field: &str, placeholder: &str) -> wp_error::RunError {
+    RunReason::from_conf().to_err().with_detail(format!(
+        "project_remote.{field} references undefined variable {placeholder}; set it in .warp_parse/sec_key.toml, or omit username/password for public repositories"
+    ))
+}
+
+/// Resolve credentials for a group, falling back to the shared top-level
+/// credentials field by field. A group can override the user name, the token,
+/// or both.
+fn group_credentials(
+    remote_conf: &ProjectRemoteConf,
+    group_conf: &RepoGroupConf,
+) -> RunResult<Option<RemoteAuth>> {
+    let username = if group_conf.username.is_empty() {
+        remote_conf.username.as_str()
+    } else {
+        group_conf.username.as_str()
+    };
+    let password = if group_conf.password.is_empty() {
+        remote_conf.password.as_str()
+    } else {
+        group_conf.password.as_str()
+    };
+    build_credentials(username, password)
+}
+
+fn project_remote_credentials_incomplete_err() -> wp_error::RunError {
+    RunReason::from_conf().to_err().with_detail(
+        "project_remote credentials are incomplete: username and password must be set together",
+    )
+}
+
 fn remote_cache_path_for(group: Option<RemoteGroup>) -> &'static str {
     match group {
         Some(RemoteGroup::Models) => REMOTE_CACHE_DIR_MODELS,
@@ -321,6 +463,7 @@ fn sync_project_remote_with_repo_inner(
     requested_version: Option<&str>,
     init_version: Option<&str>,
     group: Option<RemoteGroup>,
+    auth: Option<&RemoteAuth>,
 ) -> RunResult<ProjectRemoteUpdateResult> {
     let dirs = managed_dirs_for(group);
     let group_label = group.map(|g| match g {
@@ -328,16 +471,17 @@ fn sync_project_remote_with_repo_inner(
         RemoteGroup::Infra => "infra",
     });
     info_ctrl!(
-        "project remote sync start work_root={} requested_version={} repo={} group={}",
+        "project remote sync start work_root={} requested_version={} repo={} group={} auth={}",
         work_root.display(),
         requested_version.unwrap_or("(auto)"),
-        repo_url,
-        group_label.unwrap_or("-")
+        redact_repo_url(repo_url),
+        group_label.unwrap_or("-"),
+        if auth.is_some() { "basic" } else { "none" }
     );
 
     let remote_root = state_path(work_root, remote_cache_path_for(group))?;
-    let repo = prepare_remote_repo(&remote_root, repo_url)?;
-    fetch_remote_tags(&repo, repo_url)?;
+    let repo = prepare_remote_repo(&remote_root, repo_url, auth)?;
+    fetch_remote_tags(&repo, repo_url, auth)?;
 
     let previous_state = load_state(work_root)?;
     let resolved = match requested_version {
@@ -557,12 +701,239 @@ mod tests {
     use super::test_support::{
         create_dual_work_root, create_empty_managed_dirs, create_infra_remote_fixture,
         create_models_remote_fixture, create_remote_fixture, create_remote_fixture_without_tags,
-        create_work_root, write_engine_conf_with_init_version, write_model_version,
-        write_runtime_local_dirs,
+        create_work_root, write_engine_conf_with_credentials, write_engine_conf_with_init_version,
+        write_model_version, write_runtime_local_dirs,
     };
     use super::*;
+    use orion_variate::ValueType;
     use std::fs;
     use tempfile::tempdir;
+
+    #[test]
+    fn build_credentials_requires_both_fields_or_neither() {
+        assert!(build_credentials("", "").expect("no auth").is_none());
+        let auth = build_credentials("git-user", "token")
+            .expect("valid auth")
+            .expect("auth present");
+        assert_eq!(auth.username(), "git-user");
+        assert_eq!(auth.password(), "token");
+        assert!(build_credentials("git-user", "").is_err());
+        assert!(build_credentials("", "token").is_err());
+    }
+
+    #[test]
+    fn build_credentials_omitted_fields_mean_no_auth() {
+        // Public / local remotes: both fields may be absent or explicit empty.
+        assert!(build_credentials("", "").expect("no auth").is_none());
+    }
+
+    #[test]
+    fn build_credentials_rejects_unresolved_placeholders() {
+        let err = build_credentials("${SEC_MISSING_USER}", "token")
+            .expect_err("missing user variable must fail");
+        assert!(
+            err.to_string().contains("SEC_MISSING_USER"),
+            "error must name the variable: {err}"
+        );
+
+        let err = build_credentials("user", "${SEC_MISSING_TOKEN}")
+            .expect_err("missing token variable must fail");
+        assert!(
+            err.to_string().contains("SEC_MISSING_TOKEN"),
+            "error must name the variable: {err}"
+        );
+    }
+
+    #[test]
+    fn group_credentials_override_and_fall_back_to_shared() {
+        let remote: ProjectRemoteConf = toml::from_str(
+            r#"
+            enabled = true
+            repo = "https://git.example.com/shared.git"
+            username = "shared-user"
+            password = "shared-token"
+            "#,
+        )
+        .expect("parse remote conf");
+
+        let inherited = RepoGroupConf::default();
+        let auth = group_credentials(&remote, &inherited)
+            .expect("inherit shared")
+            .expect("shared auth");
+        assert_eq!(auth.username(), "shared-user");
+        assert_eq!(auth.password(), "shared-token");
+
+        let override_conf: RepoGroupConf = toml::from_str(
+            r#"
+            repo = "https://git.example.com/models.git"
+            username = "group-user"
+            password = "group-token"
+            "#,
+        )
+        .expect("parse group conf");
+        let auth = group_credentials(&remote, &override_conf)
+            .expect("group override")
+            .expect("group auth");
+        assert_eq!(auth.username(), "group-user");
+        assert_eq!(auth.password(), "group-token");
+
+        let username_override: RepoGroupConf = toml::from_str(
+            r#"
+            repo = "https://git.example.com/infra.git"
+            username = "infra-user"
+            "#,
+        )
+        .expect("parse username-only override");
+        let auth = group_credentials(&remote, &username_override)
+            .expect("username override")
+            .expect("username override auth");
+        assert_eq!(auth.username(), "infra-user");
+        assert_eq!(auth.password(), "shared-token");
+
+        let password_override: RepoGroupConf = toml::from_str(
+            r#"
+            repo = "https://git.example.com/infra.git"
+            password = "infra-token"
+            "#,
+        )
+        .expect("parse password-only override");
+        let auth = group_credentials(&remote, &password_override)
+            .expect("password override")
+            .expect("password override auth");
+        assert_eq!(auth.username(), "shared-user");
+        assert_eq!(auth.password(), "infra-token");
+    }
+
+    #[test]
+    fn group_credentials_reject_incomplete_and_unresolved_overrides() {
+        let remote: ProjectRemoteConf = toml::from_str(
+            r#"
+            enabled = true
+            repo = "https://git.example.com/shared.git"
+            "#,
+        )
+        .expect("parse remote conf");
+
+        let password_only: RepoGroupConf = toml::from_str(
+            r#"
+            repo = "https://git.example.com/models.git"
+            password = "group-token"
+            "#,
+        )
+        .expect("parse password-only group");
+        assert!(
+            group_credentials(&remote, &password_only).is_err(),
+            "a password without a user name must fail"
+        );
+
+        let unresolved: RepoGroupConf = toml::from_str(
+            r#"
+            repo = "https://git.example.com/models.git"
+            username = "${SEC_MISSING_USER}"
+            password = "group-token"
+            "#,
+        )
+        .expect("parse unresolved group");
+        let err =
+            group_credentials(&remote, &unresolved).expect_err("unresolved placeholder must fail");
+        assert!(
+            err.to_string().contains("SEC_MISSING_USER"),
+            "error must name the variable: {err}"
+        );
+    }
+
+    #[test]
+    fn remote_auth_debug_redacts_password() {
+        let auth = RemoteAuth::new("git-user", "s3cret-token");
+        let debug = format!("{auth:?}");
+        assert!(
+            !debug.contains("s3cret-token"),
+            "debug leaked password: {debug}"
+        );
+        assert!(debug.contains("<redacted>"), "debug should redact: {debug}");
+    }
+
+    #[test]
+    fn sync_remote_expands_sec_placeholders_from_dict() {
+        let fixture = create_remote_fixture_without_tags();
+        let work_root = tempdir().expect("tempdir");
+        write_engine_conf_with_credentials(
+            work_root.path(),
+            "${SEC_TEST_REPO}",
+            "",
+            "${SEC_TEST_USER}",
+            "${SEC_TEST_TOKEN}",
+        );
+        create_empty_managed_dirs(work_root.path());
+
+        let mut dict = EnvDict::new();
+        dict.insert("SEC_TEST_REPO", ValueType::from(fixture.repo_url()));
+        dict.insert("SEC_TEST_USER", ValueType::from("ci-user"));
+        dict.insert("SEC_TEST_TOKEN", ValueType::from("ci-token"));
+
+        let conf = state::load_engine_config(work_root.path(), &dict).expect("load engine conf");
+        assert_eq!(conf.project_remote().username, "ci-user");
+        assert_eq!(conf.project_remote().password, "ci-token");
+
+        let result = sync_project_remote_with_dict(work_root.path(), None, &dict)
+            .expect("sync with sec dict");
+        assert!(result.resolved_tag.starts_with("HEAD@"));
+    }
+
+    #[test]
+    fn sync_from_repo_works_without_credentials_for_local_repo() {
+        let fixture = create_remote_fixture_without_tags();
+        let work_root = tempdir().expect("tempdir");
+        create_empty_managed_dirs(work_root.path());
+
+        let result = sync_project_remote_from_repo(work_root.path(), fixture.repo_url(), None)
+            .expect("sync from public local repo");
+        assert!(result.resolved_tag.starts_with("HEAD@"));
+    }
+
+    #[test]
+    fn sync_from_repo_expands_sec_placeholder_in_url() {
+        let fixture = create_remote_fixture_without_tags();
+        let work_root = tempdir().expect("tempdir");
+        create_empty_managed_dirs(work_root.path());
+
+        let mut dict = EnvDict::new();
+        dict.insert("SEC_TEST_REPO", ValueType::from(fixture.repo_url()));
+
+        let result = sync_project_remote_from_repo_with_dict(
+            work_root.path(),
+            "${SEC_TEST_REPO}",
+            None,
+            &dict,
+        )
+        .expect("sync from sec repo url");
+        assert!(result.resolved_tag.starts_with("HEAD@"));
+    }
+
+    #[test]
+    fn sync_remote_with_configured_credentials_still_works_for_local_repo() {
+        let fixture = create_remote_fixture_without_tags();
+        let work_root = tempdir().expect("tempdir");
+        write_engine_conf_with_credentials(
+            work_root.path(),
+            fixture.repo_url(),
+            "",
+            "git-user",
+            "s3cret-token",
+        );
+        create_empty_managed_dirs(work_root.path());
+
+        let result = sync_project_remote(work_root.path(), None).expect("sync with credentials");
+        assert!(result.resolved_tag.starts_with("HEAD@"));
+        assert_eq!(
+            result.current_version,
+            result.resolved_tag.trim_start_matches("HEAD@")
+        );
+        assert_eq!(
+            fs::read_to_string(work_root.path().join("models/version.txt")).expect("read version"),
+            "head\n"
+        );
+    }
 
     #[test]
     fn sync_project_remote_updates_to_requested_version_and_persists_state() {
