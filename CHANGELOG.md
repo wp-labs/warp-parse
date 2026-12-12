@@ -8,6 +8,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.42.1-alpha] - 2026-12-12
+
+### Fixed
+- **日志时间保留原时区偏移**（升级到 wp-motor v1.49.0 / wp-lang v0.10.1 / wp-model-core v0.10.3）：
+  `time` / `time/clf` 解析出的时间自带 `+0800`、`Z` 等偏移，`Time::to_ts*` 直接按偏移换算。
+  同一墙钟的 `+0800` 与 `+0000` 现在得到相差 8 小时的时间戳；`zone` 参数只用于没有偏移的时间。
+  nginx 访问行的 `occur_time` 不再需要退回信封 `ts`。
+
+### Changed
+- 引擎随 wp-motor v1.49.0 升级：新增 `wp-sink-filter`，sink filter 文件支持整行注释。
+
 ## [0.42.0-alpha] - 2026-12-07
 
 ### Added

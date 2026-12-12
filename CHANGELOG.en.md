@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.42.1-alpha] - 2026-12-12
+
+### Fixed
+- **Log timestamps keep their original offset** (upgraded to wp-motor v1.49.0 / wp-lang v0.10.1 /
+  wp-model-core v0.10.3): times parsed by `time` / `time/clf` carry `+0800`, `Z`, and so on, and
+  `Time::to_ts*` converts with that offset. The same wall clock written as `+0800` and `+0000` now
+  yields timestamps 8 hours apart; the `zone` argument only applies to values without an offset.
+  nginx access logs no longer need to fall back to the envelope `ts` for `occur_time`.
+
+### Changed
+- Engine upgraded to wp-motor v1.49.0: adds `wp-sink-filter`, and sink filter files support
+  whole-line comments.
+
 ## [0.42.0-alpha] - 2026-12-07
 
 ### Added
