@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.42.2-alpha] - 2026-12-12
+
+### Fixed
+- **Admin reload failures now carry the underlying error**: the 500 body and the daemon log
+  append the error source chain, so a full disk (`No space left on device`), a read-only mount,
+  or a permission problem no longer collapses into `set origin URL failed` / `reload failed`.
+  The response shape (`request_id` / `result` / `accepted`) is unchanged.
+- Engine upgraded to wp-motor v1.49.2: runtime rule reloads keep the source in
+  `ReloadFailed.reason` as well.
+
 ## [0.42.1-alpha] - 2026-12-12
 
 ### Fixed

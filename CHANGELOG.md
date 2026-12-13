@@ -8,6 +8,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.42.2-alpha] - 2026-12-12
+
+### Fixed
+- **管理面 reload / 发版的 500 与日志带出底层错误**：`error` 现在追加 `source_chain()`，
+  磁盘满（`No space left on device`）、只读挂载、权限不足不再被压成一句
+  `set origin URL failed` / `reload failed`。响应形状不变（`request_id` / `result` / `accepted`）。
+- 引擎升级到 wp-motor v1.49.2：运行期规则 reload 的 `ReloadFailed.reason` 同样保留 source。
+
 ## [0.42.1-alpha] - 2026-12-12
 
 ### Fixed
