@@ -12,11 +12,16 @@ use crate::handlers::conf::run_conf_update_from_repo;
 use crate::handlers::local_conf::ensure_local_admin_api_conf;
 
 pub async fn init_project(args: ProjectInitArgs, dict: &EnvDict) -> RunResult<()> {
-    WarpProject::init(
-        args.work_root.clone(),
-        PrjScope::from_str(args.mode.as_deref().unwrap_or("normal"))?,
-        dict,
-    )?;
+    if let Some(seed) = args.seed.as_deref() {
+        warp_parse::seed::bootstrap(&args.work_root, seed)?;
+        println!("✓ 种子目录初始化完成: {seed}");
+    } else {
+        WarpProject::init(
+            args.work_root.clone(),
+            PrjScope::from_str(args.mode.as_deref().unwrap_or("normal"))?,
+            dict,
+        )?;
+    }
     // Create the site-local overlay before any remote sync can replace `conf/`.
     ensure_local_admin_api_conf(Path::new(&args.work_root))?;
 
@@ -243,6 +248,7 @@ mod tests {
                 mode: None,
                 repo: Some(fixture.remote_path.to_string_lossy().to_string()),
                 version: None,
+                seed: None,
             },
             &dict,
         )
@@ -266,6 +272,7 @@ mod tests {
                 mode: None,
                 repo: Some(fixture.remote_path.to_string_lossy().to_string()),
                 version: None,
+                seed: None,
             },
             &dict,
         )
@@ -280,6 +287,173 @@ mod tests {
 
     #[tokio::test]
     #[serial]
+    async fn wpadm_project_init_seed_copies_missing_only() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let seed = temp.path().join("seed");
+        let work = temp.path().join("work");
+        fs::create_dir_all(seed.join("conf")).expect("seed conf");
+        fs::write(seed.join("conf/wparse.toml"), "version = \"1.0\"\n").expect("seed conf");
+        fs::create_dir_all(seed.join("models/wpl")).expect("seed models");
+        fs::write(seed.join("models/wpl/sample.wpl"), "rule sample() {}\n").expect("seed model");
+        fs::create_dir_all(seed.join("topology/sources")).expect("seed topology");
+        fs::write(seed.join("topology/sources/a.toml"), "a = 1\n").expect("seed source");
+        fs::create_dir_all(seed.join("connectors")).expect("seed connectors");
+        fs::write(seed.join("connectors/c.toml"), "c = 1\n").expect("seed connector");
+        fs::write(seed.join("wparse.local.toml"), "# seed overlay\n").expect("seed overlay");
+
+        // Existing empty dir and custom overlay must be preserved untouched.
+        fs::create_dir_all(work.join("models")).expect("existing empty models");
+        fs::write(work.join("wparse.local.toml"), "# existing overlay\n")
+            .expect("existing overlay");
+
+        init_project(
+            ProjectInitArgs {
+                work_root: work.to_string_lossy().to_string(),
+                seed: Some(seed.to_string_lossy().to_string()),
+                ..Default::default()
+            },
+            &orion_variate::EnvDict::test_default(),
+        )
+        .await
+        .expect("seed init");
+
+        assert_eq!(
+            fs::read_dir(work.join("models"))
+                .expect("read models")
+                .count(),
+            0,
+            "existing empty dir must stay empty"
+        );
+        assert_eq!(
+            fs::read_to_string(work.join("wparse.local.toml")).expect("read overlay"),
+            "# existing overlay\n"
+        );
+        assert_eq!(
+            fs::read_to_string(work.join("conf/wparse.toml")).expect("read conf"),
+            "version = \"1.0\"\n"
+        );
+        assert_eq!(
+            fs::read_to_string(work.join("topology/sources/a.toml")).expect("read source"),
+            "a = 1\n"
+        );
+        assert_eq!(
+            fs::read_to_string(work.join("connectors/c.toml")).expect("read connector"),
+            "c = 1\n"
+        );
+        assert!(
+            !work.join("models/wpl").exists(),
+            "seed content must not be copied into an existing dir"
+        );
+        assert!(
+            !work.join("conf/wpgen.toml").exists(),
+            "--seed must not run the default skeleton init"
+        );
+    }
+
+    #[tokio::test]
+    #[serial]
+    async fn wpadm_project_init_seed_creates_default_overlay_when_seed_lacks_it() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let seed = temp.path().join("seed");
+        let work = temp.path().join("work");
+        fs::create_dir_all(seed.join("conf")).expect("seed conf");
+        fs::write(seed.join("conf/wparse.toml"), "version = \"1.0\"\n")
+            .expect("seed engine config");
+
+        init_project(
+            ProjectInitArgs {
+                work_root: work.to_string_lossy().to_string(),
+                seed: Some(seed.to_string_lossy().to_string()),
+                ..Default::default()
+            },
+            &orion_variate::EnvDict::test_default(),
+        )
+        .await
+        .expect("seed init");
+
+        let overlay =
+            fs::read_to_string(work.join("wparse.local.toml")).expect("read local overlay");
+        assert!(overlay.contains("[admin_api]"));
+        assert!(
+            !work.join("conf/wpgen.toml").exists(),
+            "--seed must not create default skeleton files"
+        );
+    }
+
+    async fn run_seed_with_remote_case() {
+        let dict = orion_variate::EnvDict::test_default();
+        let fixture = create_remote_fixture(&dict);
+        let temp = tempfile::tempdir().expect("tempdir");
+        let seed = temp.path().join("seed");
+        let work = temp.path().join("work");
+        fs::create_dir_all(seed.join("conf")).expect("seed conf");
+        fs::write(seed.join("conf/wparse.toml"), "version = \"1.0\"\n").expect("seed conf");
+        fs::create_dir_all(seed.join("models")).expect("seed models");
+        fs::write(seed.join("models/version.txt"), "seed\n").expect("seed version");
+        fs::write(seed.join("models/seed-only.txt"), "seed-only\n").expect("seed only");
+        fs::write(
+            seed.join("wparse.local.toml"),
+            "# seed overlay marker\n[admin_api]\nenabled = false\nbind = \"127.0.0.1:19090\"\n",
+        )
+        .expect("seed overlay");
+
+        init_project(
+            ProjectInitArgs {
+                work_root: work.to_string_lossy().to_string(),
+                repo: Some(fixture.remote_path.to_string_lossy().to_string()),
+                version: Some("1.4.2".to_string()),
+                seed: Some(seed.to_string_lossy().to_string()),
+                ..Default::default()
+            },
+            &dict,
+        )
+        .await
+        .expect("seed + remote init");
+
+        assert_eq!(
+            fs::read_to_string(work.join("models/version.txt")).expect("read version"),
+            "1.4.2\n",
+            "remote sync must overwrite seeded models"
+        );
+        assert!(
+            !work.join("models/seed-only.txt").exists(),
+            "remote sync must replace the whole seeded dir"
+        );
+        assert!(
+            fs::read_to_string(work.join("wparse.local.toml"))
+                .expect("read overlay")
+                .contains("seed overlay marker"),
+            "site-local overlay must survive remote sync"
+        );
+    }
+
+    #[tokio::test]
+    #[serial]
+    async fn wpadm_project_init_seed_with_repo_overwrites_seeded_content() {
+        let current_exe = std::env::current_exe().expect("current exe");
+        let status = std::process::Command::new(current_exe)
+            .env("WP_SEED_REMOTE_INIT_SUBPROCESS", "1")
+            .arg("--exact")
+            .arg("handlers::project::tests::seed_with_remote_subprocess_helper")
+            .arg("--nocapture")
+            .status()
+            .expect("spawn subprocess");
+        assert!(
+            status.success(),
+            "seed+remote init subprocess failed with status: {status}"
+        );
+    }
+
+    #[tokio::test]
+    async fn seed_with_remote_subprocess_helper() {
+        if std::env::var_os("WP_SEED_REMOTE_INIT_SUBPROCESS").is_none() {
+            return;
+        }
+        run_seed_with_remote_case().await;
+    }
+
+    #[tokio::test]
+    #[serial]
     async fn wpadm_project_init_full_ok() {
         let work = uniq_tmp_dir();
         init_project(
@@ -288,6 +462,7 @@ mod tests {
                 mode: Some("full".into()),
                 repo: None,
                 version: None,
+                seed: None,
             },
             &orion_variate::EnvDict::test_default(),
         )

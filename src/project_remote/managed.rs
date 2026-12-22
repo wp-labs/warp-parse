@@ -186,7 +186,7 @@ fn file_bytes_equal(left: &Path, right: &Path) -> RunResult<bool> {
     Ok(left_bytes == right_bytes)
 }
 
-fn copy_path(src: &Path, dst: &Path) -> RunResult<()> {
+pub(crate) fn copy_path(src: &Path, dst: &Path) -> RunResult<()> {
     let meta = fs::symlink_metadata(src)
         .map_err(|e| conf_err_source(format!("stat {} failed", src.display()), e))?;
     if meta.file_type().is_dir() {

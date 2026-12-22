@@ -103,6 +103,12 @@ async fn do_main() -> RunResult<()> {
         _ => None,
     };
     if let Some(root) = instance_root.as_deref() {
+        // `--seed` bootstrap must run before loading instance env and config.
+        if let WParseCLI::Daemon(args) | WParseCLI::Batch(args) = &cmd {
+            if let Some(seed) = args.seed.as_deref() {
+                warp_parse::seed::bootstrap(root, seed)?;
+            }
+        }
         warp_parse::load_instance_env(Path::new(root))?;
     }
     // `check --env-file`: explicit file wins over the instance .env, but never

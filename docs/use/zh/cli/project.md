@@ -37,11 +37,26 @@ wproj init \
   --version 1.4.2
 ```
 
+使用外部种子目录初始化（容器部署常用）：
+
+```bash
+wpadm init --work-root /data --seed /seed
+```
+
+`--seed` 只对缺失的受管目录（`conf` / `models` / `topology` / `connectors`）做整目录复制；目标目录已存在时完全不改动（不补文件、不覆盖）。`wparse.local.toml` 同样缺失才补、存在不动。`--seed` 可与 `--repo` 组合：种子先初始化本地骨架，随后远端同步整体覆盖受管目录。
+
+`wparse daemon` 也可以直接接收 `--seed`，在启动前执行同一套幂等初始化：
+
+```bash
+wparse daemon --work-root /data --seed /seed
+```
+
 适用场景：
 
 - 新建项目目录
 - 首次拉取远端规则工程
 - 为线上实例准备标准化工程骨架
+- 容器启动时从镜像内 `/seed` 恢复缺失的受管目录
 
 ## 批量检查工程
 

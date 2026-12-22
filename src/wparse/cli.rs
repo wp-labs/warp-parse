@@ -79,6 +79,9 @@ pub struct CliParseArgs {
     /// takes precedence over `[runtime].state_dir`
     #[clap(long = "state-dir")]
     pub state_dir: Option<String>,
+    /// Seed directory: populate missing managed dirs before starting (idempotent)
+    #[clap(long = "seed", value_name = "SEED_DIR")]
+    pub seed: Option<String>,
 }
 
 impl From<CliParseArgs> for wp_engine::facade::args::ParseArgs {
@@ -98,6 +101,29 @@ impl From<CliParseArgs> for wp_engine::facade::args::ParseArgs {
             wpl_dir: value.wpl_dir,
             state_dir: value.state_dir,
             deny_duplicate_oml: None,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clap::Parser;
+
+    #[test]
+    fn daemon_accepts_seed() {
+        let cli = WParseCLI::try_parse_from([
+            "wparse",
+            "daemon",
+            "--work-root",
+            "/data",
+            "--seed",
+            "/seed",
+        ])
+        .expect("parse daemon seed");
+        match cli {
+            WParseCLI::Daemon(args) => assert_eq!(args.seed.as_deref(), Some("/seed")),
+            _ => panic!("expected daemon"),
         }
     }
 }

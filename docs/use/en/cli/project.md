@@ -24,6 +24,20 @@ wproj init \
   --repo https://github.com/example/project-conf.git
 ```
 
+Bootstrap missing managed directories from a seed directory (common in containers):
+
+```bash
+wpadm init --work-root /data --seed /seed
+```
+
+`--seed` copies a managed directory (`conf` / `models` / `topology` / `connectors`) only when the target is missing. An existing target (even an empty directory) is never touched: no files are filled in and nothing is overwritten. `wparse.local.toml` follows the same missing-only rule. `--seed` can be combined with `--repo`: the seed initializes the local skeleton first, then the remote sync replaces managed directories wholesale.
+
+`wparse daemon` also accepts `--seed` and runs the same idempotent bootstrap before starting:
+
+```bash
+wparse daemon --work-root /data --seed /seed
+```
+
 ## Check A Project
 
 ```bash

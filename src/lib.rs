@@ -15,6 +15,7 @@ pub mod compat;
 pub mod feats;
 pub mod local_conf;
 pub mod project_remote;
+pub mod seed;
 pub mod state;
 pub mod token;
 pub const SEK_KEY_FILE: &str = "sec_key.toml";

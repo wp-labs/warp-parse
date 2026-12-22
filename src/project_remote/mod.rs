@@ -14,6 +14,7 @@ mod managed;
 mod repo;
 mod state;
 
+pub(crate) use self::managed::copy_path;
 use self::managed::{
     backup_managed_dirs, managed_dirs_differ, managed_dirs_for, restore_managed_dirs,
     sync_managed_dirs,
@@ -186,6 +187,12 @@ impl ProjectRemoteState {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct BackupManifest {
     existing_dirs: Vec<String>,
+}
+
+/// Top-level managed directories shared by `project_remote` sync and seed
+/// bootstrap (`wpadm init --seed` / `wparse daemon --seed`).
+pub fn managed_dirs() -> &'static [&'static str] {
+    self::managed::managed_dirs_for(None)
 }
 
 pub(crate) enum ProjectRemoteMode {
