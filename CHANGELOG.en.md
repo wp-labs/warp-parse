@@ -8,6 +8,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.43.0-alpha] - 2026-12-22
+
+### Added
+- **Container seed bootstrap via `wpadm init --seed` / `wparse daemon --seed`**:
+  `wpadm init --work-root /data --seed /seed` populates a managed directory
+  (`conf` / `models` / `topology` / `connectors`) or `wparse.local.toml` only when the
+  target is missing. Existing targets (even empty directories) are never touched — no
+  files are filled in or overwritten; a deleted directory is restored from the seed on
+  the next start. `--seed` combines with `--repo` (seed fills missing skeleton first,
+  then remote sync replaces managed directories wholesale), and `wparse daemon` can
+  take `--seed` directly to run the same idempotent bootstrap before startup. Container
+  entrypoints no longer need the shell copy loop; without `--seed`, initialization keeps
+  its previous behavior.
+
 ## [0.42.2-alpha] - 2026-12-12
 
 ### Fixed

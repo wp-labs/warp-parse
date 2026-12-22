@@ -8,6 +8,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.43.0-alpha] - 2026-12-22
+
+### Added
+- **容器种子初始化 `wpadm init --seed` / `wparse daemon --seed`**：新增
+  `wpadm init --work-root /data --seed /seed`，只在受管目录（`conf` / `models` /
+  `topology` / `connectors`）或 `wparse.local.toml` 缺失时从种子目录初始化。
+  已存在的目录（即使为空）完全不改动，不补文件、不覆盖；整个目录被删后下次
+  启动会从种子恢复默认。`--seed` 可与 `--repo` 组合（先补齐缺失骨架，再由远端
+  同步整体覆盖受管目录），`wparse daemon` 也可直接带 `--seed` 在启动前执行同一套
+  幂等初始化，容器入口不再需要 shell 拷贝循环。不传 `--seed` 时原有初始化行为不变。
+
 ## [0.42.2-alpha] - 2026-12-12
 
 ### Fixed
