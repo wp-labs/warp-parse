@@ -8,6 +8,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.43.1-alpha] - 2026-12-24
+
+### Changed
+- **监控指标随 wp-motor v1.49.3 升级**：monitor 窗口增量改为指标记录（`__name__` / `values` / `ts` / `instance`）发往所有 monitor 出口，停机时补发尾窗；统计维度字段更名为 `source_type` / `package_name` / `rule_name` / `sink_group` / `sink_name`（保留 `wp_access_ip`，新增 `source_name`）。`demo@recv` 这类 sink 组入口统计仍在终端表格展示，但不再导出为 `wparse_send_to_sink`；picker 空闲窗口不再写入零值 pick 行。
+
 ## [0.43.0-alpha] - 2026-12-22
 
 ### Added

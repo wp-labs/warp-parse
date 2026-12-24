@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.43.1-alpha] - 2026-12-24
+
+### Changed
+- **Monitor metrics with wp-motor v1.49.3**: monitor window deltas are now emitted as metric records (`__name__` / `values` / `ts` / `instance`) to all monitor outputs, with the pending tail window flushed on shutdown. Statistic dimension fields are renamed to `source_type`, `package_name`, `rule_name`, `sink_group`, and `sink_name` (keeping `wp_access_ip` and adding `source_name`). Sink-group `@recv` targets remain in the terminal table but are no longer exported as `wparse_send_to_sink`; idle picker windows no longer emit zero-value pick rows.
+
 ## [0.43.0-alpha] - 2026-12-22
 
 ### Added

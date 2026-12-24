@@ -3716,7 +3716,7 @@ dependencies = [
 [[package]]
 name = "orion_exp"
 version = "0.2.0"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.49.2#511cc115139f19d4ae3e59455ac3d889bed53520"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.49.3#429be94dcb5adae645020a2b3d11f5bb3030c069"
 dependencies = [
  "arcstr",
  "chrono",
@@ -3728,8 +3728,8 @@ dependencies = [
 
 [[package]]
 name = "orion_overload"
-version = "1.49.2"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.49.2#511cc115139f19d4ae3e59455ac3d889bed53520"
+version = "1.49.3"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.49.3#429be94dcb5adae645020a2b3d11f5bb3030c069"
 dependencies = [
  "anyhow",
  "derive-getters",
@@ -6207,7 +6207,7 @@ dependencies = [
 
 [[package]]
 name = "warp-parse"
-version = "0.43.0"
+version = "0.43.1"
 dependencies = [
  "anyhow",
  "chrono",
@@ -6740,8 +6740,8 @@ dependencies = [
 
 [[package]]
 name = "wp-cli-core"
-version = "1.49.2"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.49.2#511cc115139f19d4ae3e59455ac3d889bed53520"
+version = "1.49.3"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.49.3#429be94dcb5adae645020a2b3d11f5bb3030c069"
 dependencies = [
  "anyhow",
  "chrono",
@@ -6761,7 +6761,7 @@ dependencies = [
 [[package]]
 name = "wp-condition"
 version = "0.1.0"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.49.2#511cc115139f19d4ae3e59455ac3d889bed53520"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.49.3#429be94dcb5adae645020a2b3d11f5bb3030c069"
 dependencies = [
  "orion_exp 0.2.0",
  "winnow",
@@ -6789,8 +6789,8 @@ dependencies = [
 
 [[package]]
 name = "wp-config"
-version = "1.49.2"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.49.2#511cc115139f19d4ae3e59455ac3d889bed53520"
+version = "1.49.3"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.49.3#429be94dcb5adae645020a2b3d11f5bb3030c069"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -6969,8 +6969,8 @@ dependencies = [
 
 [[package]]
 name = "wp-data-utils"
-version = "1.49.2"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.49.2#511cc115139f19d4ae3e59455ac3d889bed53520"
+version = "1.49.3"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.49.3#429be94dcb5adae645020a2b3d11f5bb3030c069"
 dependencies = [
  "arcstr",
  "chrono",
@@ -6987,8 +6987,8 @@ dependencies = [
 
 [[package]]
 name = "wp-engine"
-version = "1.49.2"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.49.2#511cc115139f19d4ae3e59455ac3d889bed53520"
+version = "1.49.3"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.49.3#429be94dcb5adae645020a2b3d11f5bb3030c069"
 dependencies = [
  "anyhow",
  "async-broadcast",
@@ -7202,8 +7202,8 @@ dependencies = [
 
 [[package]]
 name = "wp-oml"
-version = "1.49.2"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.49.2#511cc115139f19d4ae3e59455ac3d889bed53520"
+version = "1.49.3"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.49.3#429be94dcb5adae645020a2b3d11f5bb3030c069"
 dependencies = [
  "aes-gcm",
  "anyhow",
@@ -7289,8 +7289,8 @@ dependencies = [
 
 [[package]]
 name = "wp-proj"
-version = "1.49.2"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.49.2#511cc115139f19d4ae3e59455ac3d889bed53520"
+version = "1.49.3"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.49.3#429be94dcb5adae645020a2b3d11f5bb3030c069"
 dependencies = [
  "anyhow",
  "comfy-table",
@@ -7343,7 +7343,7 @@ dependencies = [
 [[package]]
 name = "wp-sink-filter"
 version = "0.1.2"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.49.2#511cc115139f19d4ae3e59455ac3d889bed53520"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.49.3#429be94dcb5adae645020a2b3d11f5bb3030c069"
 dependencies = [
  "chrono",
  "orion_exp 0.2.0",
@@ -7379,8 +7379,8 @@ dependencies = [
 
 [[package]]
 name = "wp-stats"
-version = "1.49.2"
-source = "git+https://github.com/wp-labs/wp-motor?tag=v1.49.2#511cc115139f19d4ae3e59455ac3d889bed53520"
+version = "1.49.3"
+source = "git+https://github.com/wp-labs/wp-motor?tag=v1.49.3#429be94dcb5adae645020a2b3d11f5bb3030c069"
 dependencies = [
  "anyhow",
  "chrono",
