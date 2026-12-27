@@ -8,6 +8,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.43.2-alpha] - 2026-12-27
+
+### Changed
+- **破坏性**：**自监控指标改为进程累计**（升级到 wp-motor v1.49.4）：monitor 出口的 `values` 现在是进程启动以来的累计值，不再输出窗口增量。本窗空闲但以前出现过的序列会继续输出上次累计值和完整标签，只更新 `ts`；停机时先把尾窗并入累计再发送。按窗口增量消费的看板/下游需改为按累计值求差或使用 `rate` / `increase`；VictoriaMetrics 默认按 gauge 覆盖最新值，若仍配置 `type = "counter"` 会把累计值重复累加。
+- 统计计数统一按 `u64` 累加，导出为 `values` / `DataField` 时超过 `i64::MAX` 回绕到 0，避免出现负数。
+
 ## [0.43.1-alpha] - 2026-12-24
 
 ### Changed

@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.43.2-alpha] - 2026-12-27
+
+### Changed
+- **Breaking**: **Self-monitoring metrics are now process-cumulative** (upgraded to wp-motor v1.49.4): `values` emitted to monitor outputs is the cumulative count since process start instead of the window delta. Series seen before keep emitting their last cumulative value and full labels during idle windows, updating only `ts`; the tail window on shutdown is merged before sending. Downstream consumers expecting per-window deltas must diff cumulative values or use `rate` / `increase`. VictoriaMetrics defaults to gauge (latest value overwrites); keeping `type = "counter"` will double-accumulate these cumulative values.
+- Statistics counters accumulate as `u64`; when exported to `values` / `DataField`, values past `i64::MAX` wrap to 0 instead of becoming negative.
+
 ## [0.43.1-alpha] - 2026-12-24
 
 ### Changed
