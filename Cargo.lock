@@ -2782,6 +2782,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "jsonptr"
+version = "0.8.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "72c22d99362c7aac7d77efab6b49c2181674b165d7e6e7c755b3432ded64bf51"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "konst"
 version = "0.2.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5573,9 +5583,6 @@ name = "strum"
 version = "0.28.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9628de9b8791db39ceda2b119bbe13134770b56c138ec1d3af810d045c04f9bd"
-dependencies = [
- "strum_macros 0.28.0",
-]
 
 [[package]]
 name = "strum_macros"
@@ -6958,8 +6965,8 @@ dependencies = [
 
 [[package]]
 name = "wp-connectors"
-version = "0.27.0"
-source = "git+https://github.com/wp-labs/wp-connectors?tag=v0.27.0#51071d3b87b0bbf23f073c0c6b197974aa4ee292"
+version = "0.28.0"
+source = "git+https://github.com/wp-labs/wp-connectors?tag=v0.28.0#7f45b17f67cddcc6446369811275e49a8697b370"
 dependencies = [
  "actix-web",
  "anyhow",
@@ -6972,6 +6979,7 @@ dependencies = [
  "derive_more",
  "educe 0.7.6",
  "flate2",
+ "jsonptr",
  "lazy_static",
  "log",
  "orion-error",
@@ -6985,7 +6993,6 @@ dependencies = [
  "serde",
  "serde_json",
  "sqlx 0.9.1",
- "strum 0.28.0",
  "sysinfo",
  "tokio",
  "toml",
