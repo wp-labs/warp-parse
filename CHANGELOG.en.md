@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.44.0-alpha] - 2026-12-28
+
+### Changed
+- **VictoriaMetrics output is now generic metric export (upgraded to wp-connectors v0.28.0)**: each input record produces one sample from `__name__` / `values` (field paths configurable via `name_field` / `value_field`), metric type and HELP are declared via optional `[[metrics]]`, and undeclared metrics are written as gauge; `time_field` selects the event-time field (non-zero Unix milliseconds). This matches the `__name__` / `values` / `ts` / `instance` metric records emitted to monitor outputs since 0.43.1, so self-monitoring can be written to VM directly.
+- **Breaking**: removed the hardcoded `stage`-based WParse/WFusion dispatch, local CPU/memory sampling, and parameters `mapping` / `match_fields` / `match_name` / `output_name` / `label_aliases` / `time_format` / `time_zone` / `time_unit` / `compat`; filtering, renaming, and sample splitting move to upstream OML. Legacy `insert_url` / `flush_interval_secs` are mapped to `endpoint` + `api_path` / `flush_secs` with a warning (explicit new keys win); configuration errors only log a warning and disable the sink instead of blocking startup.
+- The default connector template (`docker/default_setting`) now uses the new `endpoint` / `api_path` / `flush_secs` keys for the VictoriaMetrics sink.
+
 ## [0.43.2-alpha] - 2026-12-27
 
 ### Changed

@@ -8,6 +8,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.44.0-alpha] - 2026-12-28
+
+### Changed
+- **VictoriaMetrics 输出改为通用指标导出（升级到 wp-connectors v0.28.0）**：每条输入记录按 `__name__` / `values` 生成一个样本（字段路径可用 `name_field` / `value_field` 修改），指标类型与 HELP 通过可选的 `[[metrics]]` 声明，未声明按 Gauge 写入；`time_field` 可指定事件时间字段（非零 Unix 毫秒整数）。配合 0.43.1 起 monitor 出口输出的 `__name__` / `values` / `ts` / `instance` 指标记录，自监控可直接按新格式写入 VM。
+- **破坏性**：移除按 `stage` 硬编码的 WParse/WFusion 分发、本机 CPU/内存采样及 `mapping` / `match_fields` / `match_name` / `output_name` / `label_aliases` / `time_format` / `time_zone` / `time_unit` / `compat` 等参数；条件筛选、指标改名与样本拆分改到上游 OML。历史 `insert_url` / `flush_interval_secs` 自动映射为 `endpoint` + `api_path` / `flush_secs` 并输出告警，显式新键优先；配置错误只告警并禁用该 sink，不再阻塞进程启动。
+- 默认连接器模板（`docker/default_setting`）的 VictoriaMetrics sink 改用 `endpoint` / `api_path` / `flush_secs` 新键名。
+
 ## [0.43.2-alpha] - 2026-12-27
 
 ### Changed

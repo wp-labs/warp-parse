@@ -1,8 +1,9 @@
 [[connectors]]
-allow_override = ["insert_url", "flush_interval_secs"]
+allow_override = ["endpoint", "api_path", "flush_secs"]
 id = "victoriametrics_sink"
 type = "victoriametrics"
 
 [connectors.params]
-insert_url = "http://127.0.0.1:8428/api/v1/import/prometheus"   # Host-exposed VictoriaMetrics import endpoint
-flush_interval_secs = 1                                          # Metric push interval in seconds
+endpoint = "http://127.0.0.1:8428"                      # Host-exposed VictoriaMetrics base URL
+api_path = "/api/v1/import/prometheus"                 # Prometheus text import endpoint
+flush_secs = 1.0                                        # Metric push interval in seconds
