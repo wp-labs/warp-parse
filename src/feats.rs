@@ -59,11 +59,9 @@ pub fn register_optional_connectors() {
         // HTTP
         register_source_factory(wp_connectors::http::HttpSourceFactory);
         register_sink_factory(wp_connectors::http::HttpSinkFactory);
-        // UDP
-        register_sink_factory(wp_connectors::udp::UdpSinkFactory);
 
         wp_log::info_ctrl!(
-            "optional connector factories registered: Kafka, MySQL, PostgreSQL, ClickHouse, Elasticsearch, Prometheus, VictoriaLogs, VictoriaMetrics, Doris, HTTP, Count, UDP"
+            "optional connector factories registered: Kafka, MySQL, PostgreSQL, ClickHouse, Elasticsearch, Prometheus, VictoriaLogs, VictoriaMetrics, Doris, HTTP, Count"
         );
 
         #[cfg(feature = "wp-connectors-labs")]
@@ -83,7 +81,7 @@ pub fn register_optional_connectors() {
 pub fn features_list() -> String {
     let mut features = String::new();
     if cfg!(feature = "wp-connectors") {
-        features.push_str("community (kafka,mysql,postgres,clickhouse,elasticsearch,prometheus,victorialogs,victoriametrics,doris,http,count,udp)  ");
+        features.push_str("community (kafka,mysql,postgres,clickhouse,elasticsearch,prometheus,victorialogs,victoriametrics,doris,http,count)  ");
     } else {
         features.push_str("core  ");
     }

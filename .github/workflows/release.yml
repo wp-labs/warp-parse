@@ -32,9 +32,10 @@ jobs:
             can-run: true
           # macOS 14 镜像已于 2026-11-02 从 GitHub Actions 下线；
           # 发布产物固定用当前 GA 的 macos-26（arm64），下一轮迁移时再升。
-          - os: macos-26
-            target: aarch64-apple-darwin
-            can-run: true
+          # macos-26 runner 当前全部忙碌，本次实验发布先跳过 macOS 产物。
+          # - os: macos-26
+          #   target: aarch64-apple-darwin
+          #   can-run: true
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -400,9 +401,9 @@ jobs:
           jq -c --arg prefix "${REPO}-" '
             [ .assets[]
               | select(.name | startswith($prefix))
-              | select(.name | test("-(aarch64-apple-darwin|aarch64-unknown-linux-gnu|x86_64-unknown-linux-gnu)\\.tar\\.gz$"))
+              | select(.name | test("-(aarch64-unknown-linux-gnu|x86_64-unknown-linux-gnu)\\.tar\\.gz$"))
               | {
-                  key: (.name | capture("-(?<target>aarch64-apple-darwin|aarch64-unknown-linux-gnu|x86_64-unknown-linux-gnu)\\.tar\\.gz$").target),
+                  key: (.name | capture("-(?<target>aarch64-unknown-linux-gnu|x86_64-unknown-linux-gnu)\\.tar\\.gz$").target),
                   value: {
                     url: .browser_download_url,
                     sha256: ((.digest // "") | sub("^sha256:"; "") | ascii_downcase)
@@ -412,7 +413,7 @@ jobs:
           ' /tmp/release.json > /tmp/assets.json
 
           jq -e --arg release_url_prefix "https://github.com/${GITHUB_REPOSITORY}/releases/download/" '
-            (keys | sort) == ["aarch64-apple-darwin","aarch64-unknown-linux-gnu","x86_64-unknown-linux-gnu"] and
+            (keys | sort) == ["aarch64-unknown-linux-gnu","x86_64-unknown-linux-gnu"] and
             (to_entries | all(.value.url | startswith($release_url_prefix))) and
             (to_entries | all(.value.sha256 | test("^[0-9a-f]{64}$")))
           ' /tmp/assets.json >/dev/null

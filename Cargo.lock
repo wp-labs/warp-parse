@@ -6265,7 +6265,7 @@ dependencies = [
 
 [[package]]
 name = "warp-parse"
-version = "0.43.2-E5"
+version = "0.43.2-E6"
 dependencies = [
  "anyhow",
  "chrono",
