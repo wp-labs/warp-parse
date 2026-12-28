@@ -8,6 +8,66 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.43.2-alpha] - 2026-12-27
+
+### Changed
+- **破坏性**：**自监控指标改为进程累计**（升级到 wp-motor v1.49.4）：monitor 出口的 `values` 现在是进程启动以来的累计值，不再输出窗口增量。本窗空闲但以前出现过的序列会继续输出上次累计值和完整标签，只更新 `ts`；停机时先把尾窗并入累计再发送。按窗口增量消费的看板/下游需改为按累计值求差或使用 `rate` / `increase`；VictoriaMetrics 默认按 gauge 覆盖最新值，若仍配置 `type = "counter"` 会把累计值重复累加。
+- 统计计数统一按 `u64` 累加，导出为 `values` / `DataField` 时超过 `i64::MAX` 回绕到 0，避免出现负数。
+
+## [0.43.1-alpha] - 2026-12-24
+
+### Changed
+- **监控指标随 wp-motor v1.49.3 升级**：monitor 窗口增量改为指标记录（`__name__` / `values` / `ts` / `instance`）发往所有 monitor 出口，停机时补发尾窗；统计维度字段更名为 `source_type` / `package_name` / `rule_name` / `sink_group` / `sink_name`（保留 `wp_access_ip`，新增 `source_name`）。`demo@recv` 这类 sink 组入口统计仍在终端表格展示，但不再导出为 `wparse_send_to_sink`；picker 空闲窗口不再写入零值 pick 行。
+
+## [0.43.0-alpha] - 2026-12-22
+
+### Added
+- **容器种子初始化 `wpadm init --seed` / `wparse daemon --seed`**：新增
+  `wpadm init --work-root /data --seed /seed`，只在受管目录（`conf` / `models` /
+  `topology` / `connectors`）或 `wparse.local.toml` 缺失时从种子目录初始化。
+  已存在的目录（即使为空）完全不改动，不补文件、不覆盖；整个目录被删后下次
+  启动会从种子恢复默认。`--seed` 可与 `--repo` 组合（先补齐缺失骨架，再由远端
+  同步整体覆盖受管目录），`wparse daemon` 也可直接带 `--seed` 在启动前执行同一套
+  幂等初始化，容器入口不再需要 shell 拷贝循环。不传 `--seed` 时原有初始化行为不变。
+
+## [0.42.2-alpha] - 2026-12-12
+
+### Fixed
+- **管理面 reload / 发版的 500 与日志带出底层错误**：`error` 现在追加 `source_chain()`，
+  磁盘满（`No space left on device`）、只读挂载、权限不足不再被压成一句
+  `set origin URL failed` / `reload failed`。响应形状不变（`request_id` / `result` / `accepted`）。
+- 引擎升级到 wp-motor v1.49.2：运行期规则 reload 的 `ReloadFailed.reason` 同样保留 source。
+
+## [0.42.1-alpha] - 2026-12-12
+
+### Fixed
+- **日志时间保留原时区偏移**（升级到 wp-motor v1.49.0 / wp-lang v0.10.1 / wp-model-core v0.10.3）：
+  `time` / `time/clf` 解析出的时间自带 `+0800`、`Z` 等偏移，`Time::to_ts*` 直接按偏移换算。
+  同一墙钟的 `+0800` 与 `+0000` 现在得到相差 8 小时的时间戳；`zone` 参数只用于没有偏移的时间。
+  nginx 访问行的 `occur_time` 不再需要退回信封 `ts`。
+
+### Changed
+- 引擎随 wp-motor v1.49.0 升级：新增 `wp-sink-filter`，sink filter 文件支持整行注释。
+
+## [0.42.0-alpha] - 2026-12-07
+
+### Added
+- **指标动态 label 透传**（升级到 wp-motor v1.47.0 / wp-lang v0.10.0）：WPL 可用
+  `json(obj@metric, ...)` 把指标帧的 `metric` 整体收成一个对象；OML 可用
+  `object { * = read(metric); tenant_id = read(...) ; }` 原样透传契约外 label，
+  并继续注入租户等选择类 label。
+- **OML 对象展开成员 `*`**：源对象缺失时不写键，非对象来源不展开；嵌套 `object` /
+  `array` 字面量同步支持。
+
+## [0.41.0-alpha] - 2026-12-02
+
+### Added
+- **UDP 输出（`type = "udp"`）**（升级到 wp-motor v1.46.0）：每条消息作为独立 UDP 数据报发往目标地址，
+  适合直接把结果送到 UDP 接收端。可配 `addr`（IPv4/IPv6/域名）、`port`（默认 514）、
+  `fmt`（默认 `raw`，也可选 `json` / `csv` / `show` / `kv` / `proto-text`）与 `send_buffer_size`；
+  新建工程会自动生成 `udp_sink` 连接器模板。无分帧、无 TLS、无重连（UDP 无连接语义）。
+- 升级 `wp-connectors` v0.26.0 → v0.27.0：移除已迁至 `wp-core-connectors` 的 udp sink，避免同名 kind 重复注册。
+
 ## [0.40.1-alpha] - 2026-12-02
 
 ### Fixed

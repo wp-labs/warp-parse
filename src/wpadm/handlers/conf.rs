@@ -55,15 +55,20 @@ pub async fn run_conf_update_from_repo(
         "wpadm conf update bootstrap source work_root={} requested_version={} repo={}",
         work_root.display(),
         requested_version.unwrap_or("(auto)"),
-        repo_url
+        project_remote::redact_remote_url(repo_url)
     );
     run_conf_update_with_sync(
         work_root,
         requested_version,
         false,
         None,
-        |work_root, requested_version, _dict, _group| {
-            project_remote::sync_project_remote_from_repo(work_root, repo_url, requested_version)
+        |work_root, requested_version, dict, _group| {
+            project_remote::sync_project_remote_from_repo_with_dict(
+                work_root,
+                repo_url,
+                requested_version,
+                dict,
+            )
         },
     )
     .await

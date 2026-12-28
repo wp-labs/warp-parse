@@ -33,7 +33,8 @@ use tokio_rustls::TlsAcceptor;
 use uuid::Uuid;
 use wp_config::engine::AdminApiConf;
 use wp_engine::facade::{
-    RuntimeCommandResp, RuntimeCommandResult, RuntimeCommandSendError, RuntimeControlHandle,
+    error_detail, RuntimeCommandResp, RuntimeCommandResult, RuntimeCommandSendError,
+    RuntimeControlHandle,
 };
 use wp_error::run_error::{RunReason, RunResult};
 use wp_log::{info_ctrl, warn_ctrl};
@@ -666,7 +667,7 @@ fn status_response(
                 "admin api status project version read failed request_id={} remote={} error={}",
                 request_id,
                 remote_addr,
-                err
+                error_detail(&err)
             );
             None
         }
@@ -856,7 +857,7 @@ async fn reload_response(
                     group: None,
                     force_replaced: None,
                     warning: None,
-                    error: Some(err.to_string()),
+                    error: Some(error_detail(&err)),
                 },
             );
         }
@@ -893,7 +894,7 @@ async fn reload_response(
                         request_id: request_id.to_string(),
                         accepted: false,
                         result: "update_failed",
-                        error: err.to_string(),
+                        error: error_detail(&err),
                     },
                 );
             }
@@ -911,7 +912,7 @@ async fn reload_response(
                         request_id: request_id.to_string(),
                         accepted: false,
                         result: "update_failed",
-                        error: err.to_string(),
+                        error: error_detail(&err),
                     },
                 );
             }
@@ -962,7 +963,7 @@ async fn reload_response(
                     request_id,
                     remote_addr,
                     reload_req.version.as_deref().unwrap_or("(auto)"),
-                    err
+                    error_detail(&err)
                 );
                 return json_response(
                     StatusCode::INTERNAL_SERVER_ERROR,
@@ -970,7 +971,7 @@ async fn reload_response(
                         request_id: request_id.to_string(),
                         accepted: false,
                         result: "update_failed",
-                        error: err.to_string(),
+                        error: error_detail(&err),
                     },
                 );
             }
@@ -1318,9 +1319,9 @@ fn rollback_updated_project(
                 request_id,
                 remote_addr,
                 stage,
-                err
+                error_detail(&err)
             );
-            Some(format!("project rollback failed: {}", err))
+            Some(format!("project rollback failed: {}", error_detail(&err)))
         }
     }
 }
@@ -1769,6 +1770,95 @@ token_file = "runtime/admin_api.token"
             .expect("resolve profile")
             .expect("admin api enabled");
         assert_eq!(profile.base_url, "http://127.0.0.1:19192");
+    }
+
+    #[test]
+    fn error_detail_includes_source_chain() {
+        // Disk-full / permission errors are attached as `source`; `Display` alone
+        // drops them, which is exactly what issue #372 reported.
+        let err = RunReason::from_conf()
+            .to_err()
+            .with_detail("set origin URL failed")
+            .with_source(std::io::Error::from_raw_os_error(28));
+        let detail = error_detail(&err);
+        assert!(detail.contains("set origin URL failed"), "{detail}");
+        assert!(
+            detail.contains("No space left on device") || detail.contains("StorageFull"),
+            "source chain missing from {detail:?}"
+        );
+    }
+
+    #[test]
+    fn error_detail_without_source_is_plain_display() {
+        let err = RunReason::from_conf()
+            .to_err()
+            .with_detail("nothing to update");
+        let detail = error_detail(&err);
+        assert_eq!(detail, err.to_string());
+        assert!(!detail.contains("-> Source:"), "{detail}");
+    }
+
+    /// An error whose own `source()` points at another error: both frames must be
+    /// rendered, outermost first.
+    #[derive(Debug)]
+    struct WrappedIo {
+        context: &'static str,
+        inner: std::io::Error,
+    }
+
+    impl std::fmt::Display for WrappedIo {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            write!(f, "{}", self.context)
+        }
+    }
+
+    impl std::error::Error for WrappedIo {
+        fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+            Some(&self.inner)
+        }
+    }
+
+    #[test]
+    fn error_detail_walks_nested_sources_in_order() {
+        let err = RunReason::from_conf()
+            .to_err()
+            .with_detail("set origin URL failed")
+            .with_source(WrappedIo {
+                context: "failed to write config file",
+                inner: std::io::Error::from_raw_os_error(28),
+            });
+        let detail = error_detail(&err);
+        assert_eq!(detail.matches("-> Source: ").count(), 2, "{detail}");
+        let outer = detail
+            .find("failed to write config file")
+            .expect("outer source frame missing");
+        let inner = detail
+            .find("No space left on device")
+            .or_else(|| detail.find("StorageFull"))
+            .expect("inner source frame missing");
+        assert!(outer < inner, "outer cause must come first: {detail}");
+    }
+
+    #[test]
+    fn error_response_serializes_source_chain() {
+        // The acceptance criterion is the 500 body itself, not just the helper.
+        let err = conf_err_source(
+            "set origin URL failed",
+            std::io::Error::from_raw_os_error(28),
+        );
+        let response = ErrorResponse {
+            request_id: "req-1".to_string(),
+            accepted: false,
+            result: "update_failed",
+            error: error_detail(&err),
+        };
+        let json = serde_json::to_string(&response).expect("serialize response");
+        assert!(json.contains("update_failed"), "{json}");
+        assert!(json.contains("set origin URL failed"), "{json}");
+        assert!(
+            json.contains("No space left on device") || json.contains("StorageFull"),
+            "{json}"
+        );
     }
 
     #[test]

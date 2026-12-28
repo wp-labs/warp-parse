@@ -79,6 +79,48 @@ Recommended field:
 
 - `init_version`
 
+### Authentication
+
+Private HTTP(S) remotes can use HTTP Basic Auth. Set `username` and
+`password` (a Gitea access token works as the password; `token` is accepted
+as an alias). Use the `orion-sec` `${SEC_...}` variables so secrets come from
+the protected `.warp_parse/sec_key.toml` instead of the repository:
+
+```toml
+# conf/wparse.toml
+[project_remote]
+enabled = true
+repo = "https://gitea.example.com/acme/infra.git"
+username = "${SEC_WP_GIT_USER}"
+password = "${SEC_WP_GIT_TOKEN}"
+```
+
+```toml
+# .warp_parse/sec_key.toml (do not add the SEC_ prefix here)
+wp_git_user = "ci-user"
+wp_git_token = "replace-me"
+```
+
+Plain `${ENV_VAR}` placeholders still work; both sources are merged into
+the same `EnvDict` before `project_remote` is evaluated.
+
+Both fields are optional. Omit `username` and `password` entirely for public
+or local remotes; empty values mean "no authentication". If a `${SEC_...}` /
+`${VAR}` placeholder is present but undefined, the sync fails with an error
+naming the variable instead of sending the literal placeholder as a token.
+
+In dual-repo mode the top-level credentials are shared by `models` and
+`infra`. A group can override either or both fields; a field omitted from the
+group reuses the shared value (for example, a group can override only the
+token).
+
+Credentials are passed to libgit2 only through its credential callback.
+They are never embedded in `repo`, the `origin` URL, `.git/config`, logs,
+or error messages. A URL that already contains `user:token@host` is
+sanitized before it is stored, and the embedded pair is reused as a
+fallback. With no credentials configured, public and local remotes behave
+exactly as before.
+
 Tag convention:
 
 - if the remote publishes `v1.4.2`, users still pass `1.4.2`

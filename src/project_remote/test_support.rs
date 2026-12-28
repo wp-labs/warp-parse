@@ -88,6 +88,32 @@ init_version = "{init_version}"
     .expect("write wparse.toml");
 }
 
+pub(super) fn write_engine_conf_with_credentials(
+    work_root: &Path,
+    repo_url: &str,
+    init_version: &str,
+    username: &str,
+    password: &str,
+) {
+    let conf_dir = work_root.join("conf");
+    fs::create_dir_all(&conf_dir).expect("create conf dir");
+    fs::write(
+        conf_dir.join("wparse.toml"),
+        format!(
+            r#"version = "1.0"
+
+[project_remote]
+enabled = true
+repo = "{repo_url}"
+init_version = "{init_version}"
+username = "{username}"
+password = "{password}"
+"#
+        ),
+    )
+    .expect("write wparse.toml");
+}
+
 pub(super) fn write_model_version(work_root: &Path, version: &str) {
     fs::create_dir_all(work_root.join("models")).expect("create current models");
     fs::write(work_root.join("models/version.txt"), format!("{version}\n"))

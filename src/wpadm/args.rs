@@ -31,7 +31,7 @@ pub enum Wpadm {
         name = "init",
         visible_alias = "初始化",
         about = "初始化工程；可选从远端版本源完成首次同步 | Initialize a project, optionally bootstrapping from a remote version source",
-        long_about = "初始化工程；可选从远端版本源完成首次同步 | Initialize a project, optionally bootstrapping from a remote version source\n\n创建 Warp Flow Engine 项目的基础目录结构和配置文件。\n未指定 --repo 时执行本地初始化；指定 --repo 时，在骨架创建后继续执行首次远端同步。\n\nCreates the base project layout and configuration for Warp Flow Engine.\nWithout --repo, this runs local initialization only.\nWith --repo, it creates the local skeleton first and then performs the first remote sync."
+        long_about = "初始化工程；可选从远端版本源完成首次同步 | Initialize a project, optionally bootstrapping from a remote version source\n\n创建 Warp Flow Engine 项目的基础目录结构和配置文件。\n未指定 --repo 时执行本地初始化；指定 --repo 时，在骨架创建后继续执行首次远端同步。\n指定 --seed 时改为从外部种子目录初始化缺失的受管目录（已存在的目录完全不改动），可与 --repo 组合。\n\nCreates the base project layout and configuration for Warp Flow Engine.\nWithout --repo, this runs local initialization only.\nWith --repo, it creates the local skeleton first and then performs the first remote sync.\nWith --seed, missing managed directories are populated from an external seed directory (existing directories are never modified); it can be combined with --repo."
     )]
     Init(ProjectInitArgs),
 
@@ -661,9 +661,9 @@ pub struct ProjectInitArgs {
     #[clap(
         short,
         long = "mode",
-        conflicts_with = "repo",
+        conflicts_with_all = ["repo", "seed"],
         visible_alias = "模式",
-        help = "本地初始化模式：full/normal/model/conf/data；默认 normal，仅未指定 --repo 时可用 | Local initialization mode: full/normal/model/conf/data; default is normal, available only when --repo is not set"
+        help = "本地初始化模式：full/normal/model/conf/data；默认 normal，仅未指定 --repo/--seed 时可用 | Local initialization mode: full/normal/model/conf/data; default is normal, available only when --repo/--seed is not set"
     )]
     pub mode: Option<String>,
 
@@ -683,6 +683,14 @@ pub struct ProjectInitArgs {
         help = "首次远程初始化的目标版本；未指定时自动解析远端最新发布版本 | Target version for first remote initialization; when omitted, resolve the latest released version"
     )]
     pub version: Option<String>,
+
+    /// 外部种子目录：只在目标受管目录/站点本地文件缺失时从 seed 初始化 | External seed directory; only missing managed dirs/site-local files are populated from seed
+    #[clap(
+        long = "seed",
+        visible_alias = "种子",
+        help = "外部种子目录：目标受管目录或站点本地文件已存在则整目录跳过，缺失时从 seed 复制 | External seed directory: existing managed dirs or site-local files are skipped; missing ones are copied from seed"
+    )]
+    pub seed: Option<String>,
 }
 
 // 旧 Sink 工具组（Kafka/DB/Syslog）已迁移至 wpsink，这里不再暴露。
@@ -1009,6 +1017,37 @@ mod tests {
         let args = parse_init(&["wpadm", "init", "--repo", "https://example.com/repo.git"]);
         assert_eq!(args.repo.as_deref(), Some("https://example.com/repo.git"));
         assert_eq!(args.mode, None);
+    }
+
+    #[test]
+    fn init_accepts_seed_and_repo_together() {
+        let args = parse_init(&[
+            "wpadm",
+            "init",
+            "--work-root",
+            "/data",
+            "--seed",
+            "/seed",
+            "--repo",
+            "https://example.com/repo.git",
+        ]);
+        assert_eq!(args.work_root, "/data");
+        assert_eq!(args.seed.as_deref(), Some("/seed"));
+        assert_eq!(args.repo.as_deref(), Some("https://example.com/repo.git"));
+        assert_eq!(args.mode, None);
+    }
+
+    #[test]
+    fn init_rejects_seed_and_mode_together() {
+        let err = match WpadmCli::try_parse_from([
+            "wpadm", "init", "--seed", "/seed", "--mode", "full",
+        ]) {
+            Ok(_) => panic!("seed and mode should conflict"),
+            Err(err) => err,
+        };
+        let text = err.to_string();
+        assert!(text.contains("--seed"));
+        assert!(text.contains("--mode"));
     }
 
     #[test]

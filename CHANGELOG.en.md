@@ -8,6 +8,75 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.43.2-alpha] - 2026-12-27
+
+### Changed
+- **Breaking**: **Self-monitoring metrics are now process-cumulative** (upgraded to wp-motor v1.49.4): `values` emitted to monitor outputs is the cumulative count since process start instead of the window delta. Series seen before keep emitting their last cumulative value and full labels during idle windows, updating only `ts`; the tail window on shutdown is merged before sending. Downstream consumers expecting per-window deltas must diff cumulative values or use `rate` / `increase`. VictoriaMetrics defaults to gauge (latest value overwrites); keeping `type = "counter"` will double-accumulate these cumulative values.
+- Statistics counters accumulate as `u64`; when exported to `values` / `DataField`, values past `i64::MAX` wrap to 0 instead of becoming negative.
+
+## [0.43.1-alpha] - 2026-12-24
+
+### Changed
+- **Monitor metrics with wp-motor v1.49.3**: monitor window deltas are now emitted as metric records (`__name__` / `values` / `ts` / `instance`) to all monitor outputs, with the pending tail window flushed on shutdown. Statistic dimension fields are renamed to `source_type`, `package_name`, `rule_name`, `sink_group`, and `sink_name` (keeping `wp_access_ip` and adding `source_name`). Sink-group `@recv` targets remain in the terminal table but are no longer exported as `wparse_send_to_sink`; idle picker windows no longer emit zero-value pick rows.
+
+## [0.43.0-alpha] - 2026-12-22
+
+### Added
+- **Container seed bootstrap via `wpadm init --seed` / `wparse daemon --seed`**:
+  `wpadm init --work-root /data --seed /seed` populates a managed directory
+  (`conf` / `models` / `topology` / `connectors`) or `wparse.local.toml` only when the
+  target is missing. Existing targets (even empty directories) are never touched — no
+  files are filled in or overwritten; a deleted directory is restored from the seed on
+  the next start. `--seed` combines with `--repo` (seed fills missing skeleton first,
+  then remote sync replaces managed directories wholesale), and `wparse daemon` can
+  take `--seed` directly to run the same idempotent bootstrap before startup. Container
+  entrypoints no longer need the shell copy loop; without `--seed`, initialization keeps
+  its previous behavior.
+
+## [0.42.2-alpha] - 2026-12-12
+
+### Fixed
+- **Admin reload failures now carry the underlying error**: the 500 body and the daemon log
+  append the error source chain, so a full disk (`No space left on device`), a read-only mount,
+  or a permission problem no longer collapses into `set origin URL failed` / `reload failed`.
+  The response shape (`request_id` / `result` / `accepted`) is unchanged.
+- Engine upgraded to wp-motor v1.49.2: runtime rule reloads keep the source in
+  `ReloadFailed.reason` as well.
+
+## [0.42.1-alpha] - 2026-12-12
+
+### Fixed
+- **Log timestamps keep their original offset** (upgraded to wp-motor v1.49.0 / wp-lang v0.10.1 /
+  wp-model-core v0.10.3): times parsed by `time` / `time/clf` carry `+0800`, `Z`, and so on, and
+  `Time::to_ts*` converts with that offset. The same wall clock written as `+0800` and `+0000` now
+  yields timestamps 8 hours apart; the `zone` argument only applies to values without an offset.
+  nginx access logs no longer need to fall back to the envelope `ts` for `occur_time`.
+
+### Changed
+- Engine upgraded to wp-motor v1.49.0: adds `wp-sink-filter`, and sink filter files support
+  whole-line comments.
+
+## [0.42.0-alpha] - 2026-12-07
+
+### Added
+- **Metric dynamic-label passthrough** (upgraded to wp-motor v1.47.0 / wp-lang v0.10.0):
+  WPL can capture the whole `metric` object with `json(obj@metric, ...)`, and OML can
+  pass every label through with `object { * = read(metric); tenant_id = read(...) ; }`
+  while still injecting tenant/selection labels.
+- **OML object spread member `*`**: a missing source writes nothing and non-object
+  sources are not spread; nested `object` / `array` literals are supported too.
+
+## [0.41.0-alpha] - 2026-12-02
+
+### Added
+- **UDP output (`type = "udp"`)** (upgraded to wp-motor v1.46.0): every message is sent as its own UDP
+  datagram, which makes it easy to feed results to a UDP collector. Configure `addr` (IPv4, IPv6 or
+  hostname), `port` (default 514), `fmt` (default `raw`; also `json` / `csv` / `show` / `kv` /
+  `proto-text`) and `send_buffer_size`. New projects get a `udp_sink` connector template automatically.
+  No framing, no TLS and no reconnect (UDP has no connection semantics).
+- Upgraded `wp-connectors` v0.26.0 -> v0.27.0: its udp sink (moved to `wp-core-connectors`) is removed
+  so the same sink kind is not registered twice.
+
 ## [0.40.1-alpha] - 2026-12-02
 
 ### Fixed

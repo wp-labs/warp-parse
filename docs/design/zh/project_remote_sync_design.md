@@ -79,6 +79,43 @@ init_version = "1.4.2"
 
 - `init_version`
 
+### 认证
+
+私有 HTTP(S) 仓库可以用 HTTP Basic Auth 访问。配置 `username` 与
+`password`（Gitea access token 可作为 password，也支持 `token` 别名）。
+推荐用 orion-sec 的 `${SEC_...}` 变量，把密钥放在受保护的
+`.warp_parse/sec_key.toml`，不要提交到仓库：
+
+```toml
+# conf/wparse.toml
+[project_remote]
+enabled = true
+repo = "https://gitea.example.com/acme/infra.git"
+username = "${SEC_WP_GIT_USER}"
+password = "${SEC_WP_GIT_TOKEN}"
+```
+
+```toml
+# .warp_parse/sec_key.toml（这里不要写 SEC_ 前缀）
+wp_git_user = "ci-user"
+wp_git_token = "replace-me"
+```
+
+普通 `${ENV_VAR}` 同样可用；两者会在 project_remote 求值前合并到同一个
+`EnvDict`。
+
+两个字段都是可选的：公开仓库或本地仓库直接不写 `username` / `password`，
+空值即表示不认证。如果写了 `${SEC_...}` / `${VAR}` 但变量未定义，同步会
+直接报错并指出变量名，不会把字面占位符当作 token 发出去。
+
+双仓库模式下，顶层凭据由 `models` 和 `infra` 共用；仓库组可以单独覆盖
+`username` 和/或 `password`，未写的字段复用顶层值（例如只覆盖 token）。
+
+凭据只通过 libgit2 的 credential callback 传递，不会进入 `repo`、`origin`
+URL、`.git/config`、日志或错误信息。历史上带 `user:token@host` 的 URL 会在
+存储前被脱敏，并作为兜底凭据复用。未配置凭据时，公开仓库和本地仓库行为
+保持不变。
+
 tag 约定：
 
 - 若远端发布 tag 为 `v1.4.2`，则动作参数或配置写 `1.4.2`
