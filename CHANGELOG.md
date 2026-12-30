@@ -8,6 +8,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.44.1-alpha] - 2026-12-31
+
+### Fixed
+- **VictoriaMetrics 指标标签名含连字符导致记录被丢弃**（升级到 wp-connectors v0.28.1）：`WP_GLOBAL_TAGS` 里的 `wist-gw_id` 等字段会进入指标标签，Prometheus 标签名只允许 `[a-zA-Z_][a-zA-Z0-9_]*`，之前报 `'wist-gw_id' is not a valid label name` 并在 `drop_when_error` 下整条丢弃。现在标签名按 Prometheus 规则归一化（`-` / `.` / `:` 等字符替换为 `_`，数字开头补 `_`），`wist-gw_id` 输出为 `wist_gw_id`；`keep_labels` / `drop_labels` 仍按原始字段名匹配，归一化冲突或 `__` 保留前缀返回明确错误。
+
 ## [0.44.0-alpha] - 2026-12-28
 
 ### Changed

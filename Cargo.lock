@@ -4184,7 +4184,7 @@ dependencies = [
  "quinn-udp",
  "rustc-hash",
  "rustls",
- "socket2 0.6.7",
+ "socket2 0.5.10",
  "thiserror 2.0.27",
  "tokio",
  "tracing",
@@ -4223,7 +4223,7 @@ dependencies = [
  "cfg_aliases",
  "libc",
  "once_cell",
- "socket2 0.6.7",
+ "socket2 0.5.10",
  "tracing",
  "windows-sys 0.61.2",
 ]
@@ -6255,7 +6255,7 @@ dependencies = [
 
 [[package]]
 name = "warp-parse"
-version = "0.44.0"
+version = "0.44.1"
 dependencies = [
  "anyhow",
  "chrono",
@@ -6954,8 +6954,8 @@ dependencies = [
 
 [[package]]
 name = "wp-connectors"
-version = "0.28.0"
-source = "git+https://github.com/wp-labs/wp-connectors?tag=v0.28.0#7f45b17f67cddcc6446369811275e49a8697b370"
+version = "0.28.1"
+source = "git+https://github.com/wp-labs/wp-connectors?tag=v0.28.1#4941e146d7cb145e9075a235ba46ccbfe72c965a"
 dependencies = [
  "actix-web",
  "anyhow",

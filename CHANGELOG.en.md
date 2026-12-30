@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.44.1-alpha] - 2026-12-31
+
+### Fixed
+- **VictoriaMetrics metric labels with hyphens no longer drop records** (upgraded to wp-connectors v0.28.1): fields such as `wist-gw_id` from `WP_GLOBAL_TAGS` become metric labels, but Prometheus label names only allow `[a-zA-Z_][a-zA-Z0-9_]*`; this previously failed with `'wist-gw_id' is not a valid label name` and dropped records under `drop_when_error`. Label names are now normalized by Prometheus rules (`-` / `.` / `:` etc. become `_`, a leading digit gets a `_` prefix), so `wist-gw_id` is emitted as `wist_gw_id`; `keep_labels` / `drop_labels` still match the original field names, and normalized collisions or the reserved `__` prefix return a clear error.
+
 ## [0.44.0-alpha] - 2026-12-28
 
 ### Changed
